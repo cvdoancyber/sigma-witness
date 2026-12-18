@@ -18,10 +18,18 @@ needs_root = pytest.mark.skipif(os.geteuid() != 0, reason="needs root")
 @pytest.mark.skipif(not OBJ.exists(), reason="BPF object not built")
 def test_object_layout():
     spec = parse_object(OBJ)
-    assert set(spec["maps"]) == {"events", "scratch", "config"}
+    assert set(spec["maps"]) == {"events", "scratch", "config", "counters"}
     assert {p["event"] for p in spec["progs"]} == {"sys_enter_execve", "sys_enter_execveat", "sched_process_exec",
                                                      "sched_process_fork"}
     assert spec["license"] == b"GPL"
+
+
+def _diagnose(recs: list[dict], stats: dict | None) -> str:
+    kinds: dict = {}
+    for r in recs:
+        kinds[r["type"]] = kinds.get(r["type"], 0) + 1
+    names = sorted({r["fname"] for r in recs if r["type"] in ("args", "exec")})[:12]
+    return f"records={kinds} fnames={names} stats={stats}"
 
 
 @needs_root
@@ -34,19 +42,26 @@ def test_ebpf_sensor_captures_argv():
         if os.environ.get("SWIT_REQUIRE_BPF"):
             raise
         pytest.skip("bpf() is not permitted on this host")
+    probe = ["/bin/echo", "witness probe", "-x"]
+    recs, stats = [], None
     try:
         time.sleep(0.2)
-        subprocess.run(["/bin/echo", "witness probe", "-x"], capture_output=True, check=True)
-        recs = []
-        for _ in range(20):
+        subprocess.run(probe, capture_output=True, check=True)
+        deadline = time.time() + 3
+        while time.time() < deadline:
             recs += list(s.records(0.1))
-            if any(r["type"] == "exec" and r["fname"] == "/bin/echo" for r in recs):
+            seen = {r["type"] for r in recs if r.get("fname") == probe[0]}
+            if {"args", "exec"} <= seen and any(r["type"] == "fork" for r in recs):
                 break
+        stats = s.stats()
     finally:
         s.close()
-    args = [r for r in recs if r["type"] == "args" and r["fname"] == "/bin/echo"]
-    assert args and args[-1]["args"] == ["/bin/echo", "witness probe", "-x"]
-    assert any(r["type"] == "fork" for r in recs)
+    why = _diagnose(recs, stats)
+    args = [r for r in recs if r["type"] == "args" and r["fname"] == probe[0]]
+    assert args and args[-1]["args"] == probe, why
+    assert any(r["type"] == "exec" and r["fname"] == probe[0] for r in recs), why
+    assert any(r["type"] == "fork" for r in recs), why
+    assert stats["counters"]["args_lost"] == stats["counters"]["exec_lost"] == 0, why
 
 
 @needs_root

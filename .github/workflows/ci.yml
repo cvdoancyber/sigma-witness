@@ -44,6 +44,12 @@ jobs:
       - run: make build
       - run: pip install -e ".[dev]"
       - run: sh scripts/fetch_sigma.sh .cache/sigma
+      - name: Host kernel
+        run: |
+          uname -a
+          for e in syscalls/sys_enter_execve sched/sched_process_exec sched/sched_process_fork; do
+            sudo cat /sys/kernel/tracing/events/$e/format | sed -n '1p;/field:/p'
+          done
       - name: Kernel tests (root)
         run: sudo SWIT_REQUIRE_BPF=1 "$(which python)" -m pytest -q -p no:cacheprovider tests/test_kernel.py
       - name: Witness campaign (root)

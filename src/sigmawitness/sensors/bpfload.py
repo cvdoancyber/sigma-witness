@@ -20,7 +20,9 @@ from pathlib import Path
 LIBC = ctypes.CDLL(None, use_errno=True)
 SYS_BPF = {"x86_64": 321, "aarch64": 280}[os.uname().machine]
 SYS_PERF_EVENT_OPEN = {"x86_64": 298, "aarch64": 241}[os.uname().machine]
-BPF_MAP_CREATE, BPF_MAP_UPDATE_ELEM, BPF_PROG_LOAD = 0, 2, 5
+BPF_MAP_CREATE, BPF_MAP_LOOKUP_ELEM, BPF_MAP_UPDATE_ELEM, BPF_PROG_LOAD = 0, 1, 2, 5
+BPF_OBJ_GET_INFO_BY_FD, BPF_ENABLE_STATS, BPF_STATS_RUN_TIME = 15, 32, 0
+PROG_INFO_SIZE, PROG_INFO_RUN_STATS = 232, 192     # sizeof(struct bpf_prog_info), offsetof(run_time_ns)
 BPF_MAP_TYPE_RINGBUF = 27
 BPF_PROG_TYPE_TRACEPOINT = 5
 BPF_PSEUDO_MAP_FD = 1
@@ -44,6 +46,14 @@ def _sys(nr: int, *args) -> int:
 def bpf(cmd: int, attr: bytes) -> int:
     buf = ctypes.create_string_buffer(attr, len(attr))
     return _sys(SYS_BPF, ctypes.c_int(cmd), buf, ctypes.c_uint(len(attr)))
+
+
+def enable_run_stats() -> int | None:
+    """Turn on per-program run counters while the returned fd stays open (None if refused)."""
+    try:
+        return bpf(BPF_ENABLE_STATS, struct.pack("<I", BPF_STATS_RUN_TIME).ljust(8, b"\0"))
+    except OSError:
+        return None
 
 
 def tracefs_root() -> Path:
@@ -220,6 +230,24 @@ class BpfObject:
                 LIBC.ioctl(fd, PERF_EVENT_IOC_ENABLE, 0) != 0:
             raise OSError(ctypes.get_errno(), f"cannot attach {section}")
         return fd
+
+    def prog_stats(self) -> dict:
+        """Per program: times run, total run time and runs skipped because of recursion."""
+        out = {}
+        for p in self.progs:
+            info = ctypes.create_string_buffer(PROG_INFO_SIZE)
+            bpf(BPF_OBJ_GET_INFO_BY_FD, struct.pack("<IIQ", self.prog_fds[p["section"]], PROG_INFO_SIZE,
+                                                    ctypes.addressof(info)))
+            run_ns, run_cnt, misses = struct.unpack_from("<QQQ", info.raw, PROG_INFO_RUN_STATS)
+            out[p["event"]] = {"run_cnt": run_cnt, "run_time_ns": run_ns, "recursion_misses": misses}
+        return out
+
+    def map_lookup(self, name: str, key: bytes) -> bytes:
+        kbuf = ctypes.create_string_buffer(key, len(key))
+        vbuf = ctypes.create_string_buffer(self.maps[name]["value_size"])
+        bpf(BPF_MAP_LOOKUP_ELEM, struct.pack("<IIQQQ", self.map_fds[name], 0, ctypes.addressof(kbuf),
+                                             ctypes.addressof(vbuf), 0))
+        return vbuf.raw
 
     def map_update(self, name: str, key: bytes, value: bytes) -> None:
         kbuf = ctypes.create_string_buffer(key, len(key))

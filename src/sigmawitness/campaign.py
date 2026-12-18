@@ -129,6 +129,9 @@ def run(witnesses, out_dir: str | Path, wexec: str | Path | None = None, ebpf_ob
         (vdir / "truth.json").write_text(json.dumps(truth, indent=1))
         meta["variants"][variant] = {"sensors": state["status"], "witness_failures":
                                      sum(1 for t in truth if t["exit"] != 0 or t["child_pid"] < 0)}
+        stats = raw / "ebpf.jsonl.stats.json"
+        if stats.exists():                      # eBPF sensor health and in-kernel cost for the whole variant
+            meta["variants"][variant]["ebpf_stats"] = json.loads(stats.read_text())
     runner.close()
     meta["finished"] = time.time()
     (out / "campaign.json").write_text(json.dumps(meta, indent=1))

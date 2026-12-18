@@ -19,11 +19,12 @@ import struct
 import time
 from pathlib import Path
 
-from .bpfload import BpfObject, tracepoint_field_offset
+from .bpfload import BpfObject, enable_run_stats, tracepoint_field_offset
 
 MAX_ARGS, ARG_LEN, FNAME_LEN = 32, 256, 256
 HDR = struct.Struct("<IIIIQ")
 REC_ARGS, REC_EXEC, REC_FORK = 1, 2, 3
+COUNTERS = ("args", "args_lost", "exec", "exec_lost", "fork", "fork_lost", "fname_fault", "argv_fault")
 DEFAULT_OBJECT = Path(__file__).resolve().parents[3] / "sensors" / "linux-ebpf" / "execwit.bpf.o"
 
 
@@ -95,6 +96,7 @@ class ExecSensor:
 
     def __init__(self, obj_path: str | Path = DEFAULT_OBJECT, max_args: int = 0, arg_len: int = 0,
                  procfs: bool = True):
+        self.stats_fd = enable_run_stats()
         self.obj = BpfObject(obj_path, attach=False)
         child_off = tracepoint_field_offset("sched", "sched_process_fork", "child_pid")
         for idx, val in ((0, max_args), (1, arg_len), (2, child_off)):
@@ -114,9 +116,18 @@ class ExecSensor:
                 rec["procfs"] = procfs_snapshot(rec["pid"])
             yield rec
 
+    def stats(self) -> dict:
+        """In-kernel health and cost: record counters and per-program run statistics."""
+        counters = {name: struct.unpack("<Q", self.obj.map_lookup("counters", struct.pack("<I", i)))[0]
+                    for i, name in enumerate(COUNTERS)}
+        return {"counters": counters, "programs": self.obj.prog_stats(), "run_stats": self.stats_fd is not None}
+
     def close(self) -> None:
         self.rb.close()
         self.obj.close()
+        if self.stats_fd is not None:
+            os.close(self.stats_fd)
+            self.stats_fd = None
 
 
 def run(out_path: str | Path, obj_path: str | Path = DEFAULT_OBJECT, duration: float | None = None,
@@ -139,5 +150,6 @@ def run(out_path: str | Path, obj_path: str | Path = DEFAULT_OBJECT, duration: f
                 got += 1
             if stop["flag"] and not got:          # drain before leaving
                 break
+    Path(str(out_path) + ".stats.json").write_text(json.dumps(sensor.stats(), indent=1) + "\n")
     sensor.close()
     return n

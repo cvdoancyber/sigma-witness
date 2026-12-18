@@ -62,6 +62,20 @@ struct legacy_map_def SEC("maps") config = {
     .type = BPF_MAP_TYPE_ARRAY, .key_size = 4, .value_size = 4, .max_entries = 4,
 };
 
+/* Health counters read by user space: records emitted / lost, user-memory copies that faulted. */
+enum { CTR_ARGS, CTR_ARGS_LOST, CTR_EXEC, CTR_EXEC_LOST, CTR_FORK, CTR_FORK_LOST, CTR_FNAME_FAULT,
+       CTR_ARGV_FAULT, NCTR };
+struct legacy_map_def SEC("maps") counters = {
+    .type = BPF_MAP_TYPE_ARRAY, .key_size = 4, .value_size = 8, .max_entries = NCTR,
+};
+
+static __always_inline void count(__u32 idx)
+{
+    __u64 *v = bpf_map_lookup_elem(&counters, &idx);
+    if (v)
+        __sync_fetch_and_add(v, 1);
+}
+
 static __always_inline __u32 cfg(__u32 idx, __u32 dflt, __u32 max)
 {
     __u32 *v = bpf_map_lookup_elem(&config, &idx);
@@ -85,20 +99,27 @@ static __always_inline int capture(const char *filename, const char *const *argv
     r->h.ts = bpf_ktime_get_boot_ns();
     r->nargs = 0;
     r->arg_len = arg_len;
-    bpf_probe_read_user_str(r->fname, sizeof(r->fname), filename);
+    if (bpf_probe_read_user_str(r->fname, sizeof(r->fname), filename) < 0)
+        count(CTR_FNAME_FAULT);     /* the helper zeroes the buffer on failure */
     for (int i = 0; i < MAX_ARGS; i++) {
         const char *p = NULL;
-        if (bpf_probe_read_user(&p, sizeof(p), &argv[i]) < 0 || !p)
+        if (bpf_probe_read_user(&p, sizeof(p), &argv[i]) < 0) {
+            count(CTR_ARGV_FAULT);
+            break;
+        }
+        if (!p)
             break;
         if ((__u32)i >= max_args) {
             r->h.aux |= 1;      /* more arguments than captured */
             break;
         }
         long n = bpf_probe_read_user_str(r->args[i], arg_len, p);
+        if (n < 0)
+            count(CTR_ARGV_FAULT);
         r->len[i] = n > 0 ? (__u32)n : 0;
         r->nargs = i + 1;
     }
-    bpf_ringbuf_output(&events, r, sizeof(*r), 0);
+    count(bpf_ringbuf_output(&events, r, sizeof(*r), 0) ? CTR_ARGS_LOST : CTR_ARGS);
     return 0;
 }
 
@@ -145,8 +166,10 @@ SEC("tracepoint/sched/sched_process_exec")
 int process_exec(struct sched_exec_ctx *ctx)
 {
     struct exec_rec *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);
-    if (!e)
+    if (!e) {
+        count(CTR_EXEC_LOST);
         return 0;
+    }
     __u64 id = bpf_get_current_pid_tgid();
     __u64 ug = bpf_get_current_uid_gid();
     e->h.type = REC_EXEC;
@@ -159,6 +182,7 @@ int process_exec(struct sched_exec_ctx *ctx)
     bpf_get_current_comm(e->comm, sizeof(e->comm));
     bpf_probe_read_kernel_str(e->fname, sizeof(e->fname), (void *)ctx + (ctx->filename_loc & 0xFFFF));
     bpf_ringbuf_submit(e, 0);
+    count(CTR_EXEC);
     return 0;
 }
 
@@ -166,8 +190,10 @@ SEC("tracepoint/sched/sched_process_fork")
 int process_fork(void *ctx)
 {
     struct hdr *f = bpf_ringbuf_reserve(&events, sizeof(*f), 0);
-    if (!f)
+    if (!f) {
+        count(CTR_FORK_LOST);
         return 0;
+    }
     __u32 off = cfg(2, 20, 64);
     __s32 child = 0;
     bpf_probe_read_kernel(&child, sizeof(child), ctx + off);
@@ -178,6 +204,7 @@ int process_fork(void *ctx)
     f->aux = (__u32)child;
     f->ts = bpf_ktime_get_boot_ns();
     bpf_ringbuf_submit(f, 0);
+    count(CTR_FORK);
     return 0;
 }
 
