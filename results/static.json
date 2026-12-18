@@ -15,6 +15,13 @@
    ],
    "rules": 145
   },
+  "ebpf-raw": {
+   "statically_dead": [
+    "6eea1bf6-f8d2-488a-a742-e6ef6c1b67db",
+    "21541900-27a9-4454-9c4c-3f0a4240344a"
+   ],
+   "rules": 145
+  },
   "ebpf-procfs": {
    "statically_dead": [
     "bb382fd5-b454-47ea-a264-1828e4c766d6",

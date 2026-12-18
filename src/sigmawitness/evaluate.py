@@ -25,10 +25,15 @@ def _load_jsonl(p: Path) -> list[dict]:
         return [json.loads(x) for x in fh if x.strip()]
 
 
-def root_cause(rule, w: Witness, ev: dict | None) -> str:
-    """Why a witness did not fire under a design (first failing field, in a fixed order)."""
+def root_cause(rule, w: Witness, ev: dict | None, design: str | None = None, short_lived: bool = True) -> str:
+    """Why a witness did not fire under a design (first failing field, in a fixed order).
+
+    A field that is missing although the design's contract says it delivers it is ``record_lost``
+    (the record carrying it never arrived); one the design cannot deliver at all is ``unavailable``.
+    """
     if ev is None:
         return "event_missing"
+    promised = contract.apply(w.expected, design, short_lived) if design else {}
     for f in FIELD_ORDER:
         if f not in rule.fields:
             continue
@@ -36,7 +41,7 @@ def root_cause(rule, w: Witness, ev: dict | None) -> str:
         if exp is None or got == exp:
             continue
         if got is None:
-            return f"unavailable:{f}"
+            return f"record_lost:{f}" if promised.get(f) is not None else f"unavailable:{f}"
         if f in ("Image", "ParentImage"):
             if "/" not in got and posixpath.basename(exp)[:15] == got:
                 return f"task_name_only:{f}"
@@ -82,7 +87,7 @@ def evaluate(rules, witnesses: list[Witness], campaign_dir: str | Path) -> dict:
                 pred = contract.predict(rule, w, design, short_lived=(variant == "short"))
                 drows.append({"rule_id": rule.rule_id, "design": design, "fired": fired, "predicted": pred,
                               "event_seen": ev is not None,
-                              "reason": None if fired else root_cause(rule, w, ev)})
+                              "reason": None if fired else root_cause(rule, w, ev, design, variant == "short")})
             rows += drows
             n, fired = len(drows), sum(r["fired"] for r in drows)
             conf = Counter((r["predicted"], r["fired"]) for r in drows)
@@ -106,8 +111,9 @@ def evaluate(rules, witnesses: list[Witness], campaign_dir: str | Path) -> dict:
                                "agreement": (conf[(True, True)] + conf[(False, False)]) / n if n else None},
             }
         out["variants"][variant] = {"summary": summary, "rows": rows,
-                                    "witness_failures": vmeta.get("witness_failures", 0)}
-    # argument-capture caps (eBPF kernel design, short-lived witnesses)
+                                    "witness_failures": vmeta.get("witness_failures", 0),
+                                    "hooks_by_cpu": hooks_by_cpu(truth, streams["ebpf"])}
+    # argument-capture caps (eBPF kernel argv from the raw hook, so record loss does not mix in)
     short = campaign_dir / "short"
     if (short / "ebpf.jsonl").exists() and meta["variants"].get("short", {}).get("sensors", {}).get("ebpf") == "ok":
         truth = json.loads((short / "truth.json").read_text())
@@ -115,11 +121,30 @@ def evaluate(rules, witnesses: list[Witness], campaign_dir: str | Path) -> dict:
         grid = []
         for a in CAP_ARGS:
             for ln in CAP_LEN:
-                ev = ebpf_events(recs, "ebpf-kernel", max_args=a, arg_len=ln)
+                ev = ebpf_events(recs, "ebpf-raw", max_args=a, arg_len=ln)
                 hit = sum(rule_matches(rules_by_id[t["rule_id"]], ev.get(t["child_pid"])) for t in truth)
                 grid.append({"max_args": a, "arg_len": ln, "fired": hit, "rules": len(truth)})
         out["cap_sweep"] = grid
     return out
+
+
+def hooks_by_cpu(truth: list[dict], ebpf: list[dict]) -> dict:
+    """Per CPU the witness ran on: witnesses, and how many had an argv record from each eBPF hook."""
+    if not ebpf:
+        return {}
+    hooks: dict[int, set] = defaultdict(set)
+    for r in ebpf:
+        if r["type"] == "args":
+            hooks[r["pid"]].add(r.get("hook", "tp"))
+    exec_cpu = {r["pid"]: r.get("cpu") for r in ebpf if r["type"] == "exec"}
+    out: dict = {}
+    for t in truth:
+        cpu = t.get("cpu", exec_cpu.get(t["child_pid"]))
+        row = out.setdefault(str(cpu), {"witnesses": 0, "tp": 0, "raw": 0})
+        row["witnesses"] += 1
+        for h in hooks.get(t["child_pid"], ()):
+            row[h] += 1
+    return dict(sorted(out.items(), key=lambda kv: (kv[0] == "None", kv[0].zfill(4))))
 
 
 def static_analysis(rules, witnesses: list[Witness]) -> dict:

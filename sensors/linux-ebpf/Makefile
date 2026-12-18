@@ -2,7 +2,8 @@
 # (Debian/Ubuntu: apt install clang libbpf-dev). Loading needs no libbpf.
 CLANG ?= clang
 MULTIARCH := $(shell gcc -print-multiarch 2>/dev/null || echo x86_64-linux-gnu)
-BPF_CFLAGS ?= -O2 -g -target bpf -Wall -I/usr/include/$(MULTIARCH) $(EXTRA_CFLAGS)
+ARCH := $(shell uname -m | sed -e 's/x86_64/x86/' -e 's/aarch64/arm64/')
+BPF_CFLAGS ?= -O2 -g -target bpf -Wall -D__TARGET_ARCH_$(ARCH) -I/usr/include/$(MULTIARCH) $(EXTRA_CFLAGS)
 
 all: execwit.bpf.o
 

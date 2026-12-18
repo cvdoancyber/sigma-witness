@@ -79,8 +79,9 @@ Linux công khai trên các thiết kế cảm biến phổ biến.
    của mỗi đường dẫn cần có; `wexec` vừa là tiến trình cha (đặt login uid, uid, thư mục, rồi `execve`) vừa là tiến trình
    nhân chứng (thoát ngay; biến thể "sống 1,5 s" để tách hiệu ứng thời gian).
 3. **Cảm biến**: collector kernel audit qua netlink (bản ghi SYSCALL/EXECVE/CWD/PATH/PROCTITLE) và cảm biến eBPF
-   `execwit` (tracepoint `sys_enter_execve[at]`, `sched_process_exec`, `sched_process_fork`, ring buffer; loader không
-   cần libbpf). Năm thiết kế được dựng từ hai luồng ghi đồng thời.
+   `execwit` (argv chép ở cả tracepoint `sys_enter_execve[at]` lẫn raw tracepoint `sys_enter`, `sched_process_exec`,
+   `sched_process_fork`, ring buffer; loader không cần libbpf). Sáu thiết kế được dựng từ hai luồng ghi đồng thời;
+   nhân chứng được ghim lần lượt vào từng CPU để tách hành vi theo CPU.
 4. **Chấm điểm**: luật có khớp sự kiện mà thiết kế tạo ra cho đúng tiến trình nhân chứng không; nếu không, xác định
    trường hỏng đầu tiên và kiểu hỏng.
 5. **Hợp đồng trường và linter tĩnh** (`contract.py`): mô tả hành vi đã được tài liệu hoá của từng thiết kế (đường dẫn
@@ -116,7 +117,7 @@ Linux công khai trên các thiết kế cảm biến phổ biến.
 
 * **Một nhân chứng cho mỗi luật:** chứng minh luật *có thể* kích hoạt qua cảm biến, không phải mọi biến thể tấn công đều
   bị bắt; tỉ lệ báo động giả không nằm trong phạm vi.
-* **Tính đại diện của thiết kế cảm biến:** năm thiết kế là mô hình của các họ công cụ phổ biến, không phải bản thân các
+* **Tính đại diện của thiết kế cảm biến:** sáu thiết kế là mô hình của các họ công cụ phổ biến, không phải bản thân các
   sản phẩm thương mại; hướng tiếp theo là chạy cùng nhân chứng qua Falco, Tetragon, Tracee, Sysmon for Linux.
 * **Phụ thuộc môi trường:** kernel, merged-`/usr`, cấu hình audit; chiến dịch ghi lại kernel đã dùng.
 * **Hướng phát triển:** mở rộng sang `file_event`, `network_connection` và luật auditd thô; nhân chứng theo nhiều nhánh

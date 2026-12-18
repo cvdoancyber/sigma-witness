@@ -19,22 +19,25 @@ needs_root = pytest.mark.skipif(os.geteuid() != 0, reason="needs root")
 def test_object_layout():
     spec = parse_object(OBJ)
     assert set(spec["maps"]) == {"events", "scratch", "config", "counters"}
-    assert {p["event"] for p in spec["progs"]} == {"sys_enter_execve", "sys_enter_execveat", "sched_process_exec",
-                                                     "sched_process_fork"}
+    assert {p["event"] for p in spec["progs"]} == {"sys_enter_execve", "sys_enter_execveat", "sys_enter",
+                                                     "sched_process_exec", "sched_process_fork"}
+    assert {p["kind"] for p in spec["progs"] if p["event"] == "sys_enter"} == {"raw"}
     assert spec["license"] == b"GPL"
 
 
 def _diagnose(recs: list[dict], stats: dict | None) -> str:
     kinds: dict = {}
     for r in recs:
-        kinds[r["type"]] = kinds.get(r["type"], 0) + 1
-    names = sorted({r["fname"] for r in recs if r["type"] in ("args", "exec")})[:12]
-    return f"records={kinds} fnames={names} stats={stats}"
+        key = r["type"] + (":" + r["hook"] if "hook" in r else "")
+        kinds[key] = kinds.get(key, 0) + 1
+    return f"records={kinds} stats={stats}"
 
 
 @needs_root
 @pytest.mark.skipif(not OBJ.exists(), reason="BPF object not built")
-def test_ebpf_sensor_captures_argv():
+def test_ebpf_sensor_captures_argv_on_every_cpu():
+    """One probe exec per CPU. The raw sys_enter hook must see all of them; the syscall tracepoint hook
+    must at least see the one on CPU 0, where its perf event lives (some kernels run it nowhere else)."""
     from sigmawitness.sensors.ebpf import ExecSensor
     try:
         s = ExecSensor(OBJ)
@@ -42,26 +45,41 @@ def test_ebpf_sensor_captures_argv():
         if os.environ.get("SWIT_REQUIRE_BPF"):
             raise
         pytest.skip("bpf() is not permitted on this host")
-    probe = ["/bin/echo", "witness probe", "-x"]
+    cpus = sorted(os.sched_getaffinity(0))
+    probes: dict[int, tuple[int, list[str]]] = {}
     recs, stats = [], None
     try:
         time.sleep(0.2)
-        subprocess.run(probe, capture_output=True, check=True)
+        for c in cpus:
+            argv = ["/bin/echo", f"witness probe {c}", "-x"]
+            p = subprocess.Popen(argv, stdout=subprocess.DEVNULL, preexec_fn=lambda c=c: os.sched_setaffinity(0, {c}))
+            p.wait()
+            probes[p.pid] = (c, argv)
         deadline = time.time() + 3
         while time.time() < deadline:
             recs += list(s.records(0.1))
-            seen = {r["type"] for r in recs if r.get("fname") == probe[0]}
-            if {"args", "exec"} <= seen and any(r["type"] == "fork" for r in recs):
+            done = {r["pid"] for r in recs if r["type"] == "args" and r["hook"] == "raw"} & \
+                {r["pid"] for r in recs if r["type"] == "exec"}
+            if set(probes) <= done:
+                recs += list(s.records(0.3))
                 break
         stats = s.stats()
     finally:
         s.close()
     why = _diagnose(recs, stats)
-    args = [r for r in recs if r["type"] == "args" and r["fname"] == probe[0]]
-    assert args and args[-1]["args"] == probe, why
-    assert any(r["type"] == "exec" and r["fname"] == probe[0] for r in recs), why
+    per_cpu = {}
+    for pid, (c, argv) in probes.items():
+        got = {r["hook"]: r["args"] for r in recs if r["type"] == "args" and r["pid"] == pid}
+        ex = [r for r in recs if r["type"] == "exec" and r["pid"] == pid]
+        assert got.get("raw") == argv, f"cpu {c}: {got} | {why}"
+        assert ex and ex[0]["cpu"] == c and ex[0]["fname"] == argv[0], f"cpu {c}: {ex} | {why}"
+        per_cpu[c] = {"tp": got.get("tp") == argv, "raw": True}
+    print("argv capture per CPU:", per_cpu)
+    if 0 in per_cpu:
+        assert per_cpu[0]["tp"], why
     assert any(r["type"] == "fork" for r in recs), why
-    assert stats["counters"]["args_lost"] == stats["counters"]["exec_lost"] == 0, why
+    c = stats["counters"]
+    assert c["args_tp_lost"] == c["args_raw_lost"] == c["exec_lost"] == c["fork_lost"] == 0, why
 
 
 @needs_root

@@ -26,7 +26,7 @@ thực sự chạy được** trên từng thiết kế.
 
 ```
  luật Sigma ──► tổng hợp nhân chứng ──► thực thi vô hại ──► kernel ──► cảm biến ──► chuẩn hoá ──► luật có kích hoạt?
-   (SigmaHQ)    (DNF + giải ràng buộc    (stub rỗng, mount              audit        5 thiết kế     độ phủ thực,
+   (SigmaHQ)    (DNF + giải ràng buộc    (stub rỗng, mount              audit        6 thiết kế     độ phủ thực,
                  chuỗi, kiểm bằng luật)   namespace riêng)              eBPF          cảm biến       nguyên nhân
                          │
                          └──► linter tĩnh "hợp đồng trường" ──► dự đoán luật chết trước khi triển khai
@@ -38,11 +38,12 @@ thực sự chạy được** trên từng thiết kế.
 2. **Thực thi vô hại**: một tiến trình con vào mount namespace riêng, dùng overlay để binary `wexec` xuất hiện đúng
    đường dẫn ảnh và đường dẫn tiến trình cha *chỉ trong namespace đó*, chạy với đúng argv, thư mục làm việc,
    login uid. `wexec` không làm gì cả: lệnh `nc -c sh` của nhân chứng không mở kết nối nào.
-3. **Hai cảm biến thô, năm thiết kế**: kernel audit qua netlink và cảm biến eBPF của đề tài (`execwit`, nạp bằng loader
-   không cần libbpf) ghi đồng thời; từ đó dựng `audit·EXECVE`, `audit·PROCTITLE`, `eBPF·argv trong kernel`,
-   `eBPF + /proc`, `eBPF·chỉ comm`.
+3. **Hai cảm biến thô, sáu thiết kế**: kernel audit qua netlink và cảm biến eBPF của đề tài (`execwit`, nạp bằng loader
+   không cần libbpf) ghi đồng thời; từ đó dựng `audit·EXECVE`, `audit·PROCTITLE`, `eBPF·argv` lấy từ tracepoint
+   `syscalls:sys_enter_execve` (kiểu libbpf-tools/bpftrace), `eBPF·argv` lấy từ raw tracepoint `sys_enter` (kiểu
+   Falco/Tracee), `eBPF + /proc`, `eBPF·chỉ comm`. Nhân chứng được ghim lần lượt vào từng CPU.
 4. **Đo và giải thích**: luật có kích hoạt trên sự kiện thật của nhân chứng không, nếu không thì trường nào hỏng và vì
-   sao (không có trường, bị cắt, đường dẫn bị chuẩn hoá, sự kiện mất…).
+   sao (không có trường, bản ghi bị mất, bị cắt, đường dẫn bị chuẩn hoá, sự kiện mất…).
 5. **Linter tĩnh**: áp "hợp đồng trường" của từng thiết kế lên sự kiện lý tưởng để dự đoán luật chết mà không cần
    kernel; đối chiếu với phép đo để biết linter tin được tới đâu.
 
@@ -104,8 +105,9 @@ Detection coverage is usually counted in deployed rules, but a rule only fires i
 fields it needs. **sigma-witness** synthesises, for every Linux `process_creation` rule of SigmaHQ, an *inert witness
 execution* – right executable path, argv, parent, working directory and login uid, but a binary that does nothing –
 runs it on a real kernel inside a private mount namespace, records it with kernel audit and an eBPF sensor, rebuilds
-five common sensor designs from those streams, and reports which rules really fire, why the others die, and how well a
-static field-contract linter predicts it.
+six common sensor designs from those streams (including argv capture from the per-syscall tracepoint and from the raw
+`sys_enter` tracepoint), and reports which rules really fire, why the others die, and how well a static field-contract
+linter predicts it.
 
 <!-- RESULTS-EN:BEGIN -->
 <!-- RESULTS-EN:END -->

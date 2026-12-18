@@ -14,6 +14,9 @@ LEVEL_VI = {"critical": "critical", "high": "high", "medium": "medium", "low": "
 SOURCE_VI = {"core": "luật chính (rules/)", "hunting": "săn tìm (rules-threat-hunting/)",
              "emerging": "mối đe doạ mới (rules-emerging-threats/)"}
 STALE_PROCTITLE = "proctitle_stale_after_loginuid"
+TP_HOOK_SKIPPED = "syscall_tracepoint_bpf_skipped"
+HOOK_VI = {"tp": "tracepoint `syscalls:sys_enter_execve[at]`", "raw": "raw tracepoint `raw_syscalls:sys_enter`"}
+REGRESSION_URL = "https://patchew.org/linux/20260816133101.83109-1-admin@ptr1337.dev/"
 
 
 def _load(results: Path, name: str):
@@ -36,7 +39,41 @@ def explain(row: dict, wit: dict) -> str:
     if row["design"] == "audit-proctitle" and w.get("loginuid") is not None and \
             (row["reason"] or "").startswith("value_differs:CommandLine"):
         return STALE_PROCTITLE
+    if row["design"] == "ebpf-kernel" and (row["reason"] or "").startswith("record_lost:"):
+        return TP_HOOK_SKIPPED
     return row["reason"] or "fired"
+
+
+def hook_totals(ev: dict, variant: str = "short") -> dict | None:
+    """Witnesses and argv records per eBPF hook, and the CPUs on which the tracepoint hook delivered."""
+    by_cpu = ev["variants"].get(variant, {}).get("hooks_by_cpu") or {}
+    if not by_cpu:
+        return None
+    return {"witnesses": sum(r["witnesses"] for r in by_cpu.values()), "tp": sum(r["tp"] for r in by_cpu.values()),
+            "raw": sum(r["raw"] for r in by_cpu.values()), "cpus": len(by_cpu),
+            "tp_cpus": [c for c, r in by_cpu.items() if r["tp"]]}
+
+
+def kernel_findings(ev: dict, wits: dict) -> list[str]:
+    """Kernel behaviour the field contracts do not describe, found by the measurement (Markdown bullets)."""
+    lines: list[str] = []
+    disc = [r for r in ev["variants"]["short"]["rows"] if r["predicted"] and not r["fired"]]
+    stale = [r for r in disc if explain(r, wits["by_id"]) == STALE_PROCTITLE]
+    if stale:
+        lines.append(f"- Phép đo động phát hiện hành vi mà hợp đồng không mô tả: **PROCTITLE bị cũ** ở {len(stale)} "
+                     "nhân chứng có đặt login uid (như pam_loginuid khi đăng nhập SSH) – kernel ghi dòng lệnh "
+                     "của tiến trình *trước* execve, nên luật dựa trên PROCTITLE không kích hoạt "
+                     "(audit-kernel issue #170).")
+    ht = hook_totals(ev)
+    if ht and ht["tp"] < ht["raw"]:
+        lost = sum(1 for r in disc if explain(r, wits["by_id"]) == TP_HOOK_SKIPPED)
+        lines.append(f"- **Hook tracepoint syscall bị bỏ qua trên kernel này:** cảm biến eBPF đọc argv qua "
+                     f"{HOOK_VI['tp']} chỉ nhận argv của {ht['tp']}/{ht['witnesses']} nhân chứng (chỉ trên CPU "
+                     f"{', '.join(ht['tp_cpus']) or '–'} trong {ht['cpus']} CPU), còn {HOOK_VI['raw']} nhận "
+                     f"{ht['raw']}/{ht['witnesses']}. Hệ quả: {lost} luật đáng lẽ kích hoạt theo hợp đồng lại im "
+                     "lặng, không có lỗi nào được báo. Hành vi khớp với lỗi backport `be94a3a77e7e` trong "
+                     "`perf_syscall_enter()` đã được báo cáo cho kernel 7.0/7.1 (chi tiết: `docs/RESULTS.md`, mục 6).")
+    return lines
 
 
 def summary_lines(ev: dict, static: dict, wits: dict) -> list[str]:
@@ -61,19 +98,14 @@ def summary_lines(ev: dict, static: dict, wits: dict) -> list[str]:
     lines.append(f"- **Linter tĩnh \"hợp đồng trường\"** dự đoán đúng kết quả đo trên kernel ở "
                  f"{_pct(min(agree))}–{_pct(max(agree))} số luật tuỳ thiết kế; số luật *không bao giờ* kích hoạt "
                  "được theo hợp đồng: " + ", ".join(f"{DESIGN_VI[d]} {k}" for d, k in dead_static.items()) + ".")
-    disc = [r for r in ev["variants"]["short"]["rows"] if r["predicted"] and not r["fired"]]
-    stale = [r for r in disc if explain(r, wits["by_id"]) == STALE_PROCTITLE]
-    if stale:
-        lines.append(f"- Phép đo động phát hiện hành vi mà hợp đồng không mô tả: **PROCTITLE bị cũ** ở {len(stale)} "
-                     "nhân chứng có đặt login uid (như pam_loginuid khi đăng nhập SSH) – kernel ghi dòng lệnh "
-                     "của tiến trình *trước* execve, nên luật dựa trên PROCTITLE không kích hoạt.")
+    lines += kernel_findings(ev, wits)
     if static.get("defects"):
         lines.append(f"- {len(static['defects'])} luật có lỗi nội dung không phụ thuộc cảm biến (ví dụ dấu `\\` "
                      "kiểu Windows trong đường dẫn Linux) – luật chỉ kích hoạt với giá trị không thể có trên Linux.")
     return lines
 
 
-def readme_table(ev: dict) -> list[str]:
+def readme_table(ev: dict, wits: dict | None = None) -> list[str]:
     if not ev:
         return []
     s, lg = ev["variants"]["short"]["summary"], ev["variants"].get("long", {}).get("summary", {})
@@ -87,6 +119,10 @@ def readme_table(ev: dict) -> list[str]:
                    f"{t['effective']}/{t['claimed']} | {CAUSE_VI.get(main, '–') if main else '–'} |")
     out += ["", f"Kernel: {ev['campaign']['kernel']}. Mỗi luật được kiểm bằng đúng một thực thi nhân chứng; "
             "chi tiết trong [`docs/RESULTS.md`](docs/RESULTS.md)."]
+    found = kernel_findings(ev, wits) if wits else []
+    if found:
+        out += ["", "**Hành vi kernel làm luật chết âm thầm, do phép đo phát hiện** (hợp đồng tĩnh không thấy):", "",
+                *found]
     return out
 
 
@@ -125,7 +161,7 @@ def sync_docs(results: Path, root: Path) -> list[Path]:
     wits = _witness_index(results)
     if not ev or not static:
         return []
-    blocks = {"RESULTS-TABLE": readme_table(ev), "RESULTS-EN": readme_en(ev, static),
+    blocks = {"RESULTS-TABLE": readme_table(ev, wits), "RESULTS-EN": readme_en(ev, static),
               "RESULTS-SUMMARY": summary_lines(ev, static, wits)}
     changed = []
     for rel, names in SYNC_TARGETS.items():
@@ -175,13 +211,25 @@ def write(results: Path, doc: Path, figures: Path) -> None:
     # ------------------------------------------------------------------ campaign
     L += ["## 2. Chiến dịch trên kernel thật", "",
           f"Kernel: **{ev['campaign']['kernel']}**. Hai cảm biến thô chạy đồng thời (kernel audit qua netlink và "
-          "cảm biến eBPF `execwit`); năm thiết kế cảm biến được dựng từ hai luồng này (bảng ở mục 3). "
-          "Mỗi luật được chạy hai lần: nhân chứng thoát ngay (như phần lớn lệnh thật) và nhân chứng sống 1,5 s.", "",
+          "cảm biến eBPF `execwit`); sáu thiết kế cảm biến được dựng từ hai luồng này (bảng ở mục 3). "
+          "Mỗi luật được chạy hai lần: nhân chứng thoát ngay (như phần lớn lệnh thật) và nhân chứng sống 1,5 s. "
+          "Nhân chứng thứ *i* được ghim vào CPU thứ *i* mod số CPU, để mọi CPU được dùng như nhau.", "",
           "| Biến thể | Cảm biến | Nhân chứng lỗi |", "|---|---|---|"]
     for v, m in ev["campaign"]["variants"].items():
         st = ", ".join(f"{k}: {s}" for k, s in m["sensors"].items())
         L.append(f"| {VARIANT_VI[v]} | {st} | {m['witness_failures']} |")
     L.append("")
+    cost = {v: m["ebpf_stats"] for v, m in ev["campaign"]["variants"].items() if m.get("ebpf_stats")}
+    if cost:
+        L += ["Sức khoẻ và chi phí trong kernel của cảm biến eBPF (cả chiến dịch, đo bằng `BPF_ENABLE_STATS`):", "",
+              "| Biến thể | Chương trình | Số lần chạy | Thời gian trung bình / lần | Bản ghi bị mất |",
+              "|---|---|---|---|---|"]
+        for v, st in cost.items():
+            lost = sum(n for k, n in st["counters"].items() if k.endswith("_lost"))
+            for prog, ps in st["programs"].items():
+                avg = f"{ps['run_time_ns'] / ps['run_cnt']:.0f} ns" if ps["run_cnt"] and st.get("run_stats") else "–"
+                L.append(f"| {VARIANT_VI[v]} | `{prog}` | {ps['run_cnt']} | {avg} | {lost} |")
+        L.append("")
     # ------------------------------------------------------------------ coverage
     designs = _designs(ev)
     s = ev["variants"]["short"]["summary"]
@@ -193,8 +241,9 @@ def write(results: Path, doc: Path, figures: Path) -> None:
           "|---|---|---|---|---|"]
     for d in designs:
         c = CONTRACTS[d]
-        ctr = " / ".join(str(c[f]) if c[f] else "không có" for f in
-                         ("Image", "CommandLine", "ParentImage", "CurrentDirectory", "LogonId"))
+        cells = [str(c[f]) if c[f] else "không có" for f in
+                 ("Image", "CommandLine", "ParentImage", "CurrentDirectory", "LogonId")]
+        ctr = f"mọi trường: {cells[0]}" if len(set(cells)) == 1 else " / ".join(cells)
         lt = f"{lg[d]['fired']}/{lg[d]['rules']} ({_pct(lg[d]['coverage'])})" if lg.get(d, {}).get("available") \
             else "–"
         t = s[d]["techniques"]
@@ -231,24 +280,52 @@ def write(results: Path, doc: Path, figures: Path) -> None:
     L.append("")
     disc = [r for v in ev["variants"] for r in ev["variants"][v]["rows"] if r["predicted"] != r["fired"]]
     if disc:
-        L += ["**Các trường hợp đo khác dự đoán** (giá trị của phép đo động):", "",
-              "| Luật | Thiết kế | Đo được | Giải thích |", "|---|---|---|---|"]
-        seen = set()
+        notes = {STALE_PROCTITLE: "kernel ghi PROCTITLE đã lưu trong audit context trước execve, khi tiến trình "
+                                  "đổi login uid (audit-kernel issue #170)",
+                 TP_HOOK_SKIPPED: "chương trình BPF trên tracepoint syscall không chạy trên CPU của nhân chứng, "
+                                  "nên không có bản ghi argv (mục 6)"}
+        groups: dict = {}
         for r in disc:
-            key = (r["rule_id"], r["design"])
-            if key in seen:
-                continue
-            seen.add(key)
-            why = explain(r, wits["by_id"])
-            note = ("kernel dùng PROCTITLE đã lưu trong audit context trước execve (audit-kernel issue #170)"
-                    if why == STALE_PROCTITLE else f"`{why}`")
-            L.append(f"| {rules.get(r['rule_id'], {}).get('title', r['rule_id'])} | {DESIGN_VI[r['design']]} | "
-                     f"{'kích hoạt' if r['fired'] else 'không kích hoạt'} | {note} |")
+            key = (r["design"], explain(r, wits["by_id"]), r["fired"])
+            groups.setdefault(key, {})[r["rule_id"]] = True
+        L += ["**Các trường hợp đo khác dự đoán** (giá trị của phép đo động):", "",
+              "| Thiết kế | Đo được | Giải thích | Số luật | Ví dụ |", "|---|---|---|---|---|"]
+        for (d, why, fired), ids in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+            ex = "; ".join(rules.get(i, {}).get("title", i) for i in list(ids)[:3])
+            L.append(f"| {DESIGN_VI[d]} | {'kích hoạt' if fired else 'không kích hoạt'} | "
+                     f"{notes.get(why, f'`{why}`')} | {len(ids)} | {ex} |")
         L.append("")
+    # ------------------------------------------------------------------ hooks by CPU
+    if any(ev["variants"][v].get("hooks_by_cpu") for v in ev["variants"]):
+        L += ["## 6. Hai hook eBPF lấy argv, theo CPU", "",
+              f"Cảm biến `execwit` chép argv ở cả hai hook trong cùng một lần chạy: {HOOK_VI['tp']} (cách của "
+              "`execsnoop` trong libbpf-tools và các script bpftrace) và "
+              f"{HOOK_VI['raw']} lọc theo số hiệu syscall (cách của Falco, Tracee). Hợp đồng trường của hai thiết kế "
+              "giống hệt nhau; khác biệt dưới đây chỉ do kernel.", ""]
+        if (fig4 := figures / "fig4_hooks_by_cpu.png").exists():
+            L += [f"![Hook theo CPU]({rel}/{fig4.name})", ""]
+        L += ["| Biến thể | CPU | Nhân chứng | Có argv từ tracepoint syscall | Có argv từ raw sys_enter |",
+              "|---|---|---|---|---|"]
+        for v in ev["variants"]:
+            for cpu, r in (ev["variants"][v].get("hooks_by_cpu") or {}).items():
+                L.append(f"| {VARIANT_VI[v]} | {cpu} | {r['witnesses']} | {r['tp']} | {r['raw']} |")
+        L.append("")
+        ht = hook_totals(ev)
+        if ht and ht["tp"] < ht["raw"]:
+            L += [f"Trên kernel này, chương trình gắn vào tracepoint syscall chỉ chạy trên CPU "
+                  f"{', '.join(ht['tp_cpus'])} – CPU mà perf event của nó được mở (`perf_event_open(..., cpu=0)`, "
+                  "như libbpf làm) – còn hook raw nhận đủ. Đây là một lỗi kernel đã được báo cáo: bản backport "
+                  "`be94a3a77e7e` (\"tracing: perf: Fix stale head for perf syscall tracing\") thêm một lệnh "
+                  "`return` sớm trong `perf_syscall_enter()` khi danh sách perf event của CPU hiện tại rỗng, trước "
+                  "khi kiểm tra chương trình BPF; nó ảnh hưởng các tracepoint syscall có đọc bộ nhớ người dùng như "
+                  f"`sys_enter_execve`, `sys_enter_openat` (bản vá revert cho 7.1.y và thảo luận: {REGRESSION_URL}). "
+                  "Cảm biến không báo lỗi gì: chương trình nạp và gắn thành công, chỉ đơn giản là không chạy.", ""]
+
     # ------------------------------------------------------------------ cap sweep
     if ev.get("cap_sweep"):
-        L += ["## 6. Giới hạn chép argv của cảm biến eBPF", "", f"![Giới hạn chép]({rel}/fig3_cap_sweep.png)", "",
-              "Cùng luồng eBPF của biến thể tiến trình ngắn, chuẩn hoá lại với giới hạn khác nhau.", ""]
+        L += ["## 7. Giới hạn chép argv của cảm biến eBPF", "", f"![Giới hạn chép]({rel}/fig3_cap_sweep.png)", "",
+              "Cùng các bản ghi argv (hook raw, biến thể tiến trình ngắn), chuẩn hoá lại với giới hạn khác nhau; "
+              "ô viền cam là mặc định của bcc `execsnoop` (20 tham số × 127 ký tự).", ""]
         args = sorted({g["max_args"] for g in ev["cap_sweep"]})
         lens = sorted({g["arg_len"] for g in ev["cap_sweep"]})
         val = {(g["max_args"], g["arg_len"]): g for g in ev["cap_sweep"]}
@@ -259,7 +336,7 @@ def write(results: Path, doc: Path, figures: Path) -> None:
         L.append("")
     # ------------------------------------------------------------------ by level / source
     lv = [k for k in LEVEL_VI if any(k in s[d]["by_level"] for d in designs)]
-    L += ["## 7. Theo mức độ của luật (tiến trình ngắn)", "",
+    L += ["## 8. Theo mức độ của luật (tiến trình ngắn)", "",
           "| Thiết kế | " + " | ".join(LEVEL_VI[k] for k in lv) + " |", "|---|" + "---|" * len(lv)]
     for d in designs:
         cells = [f"{s[d]['by_level'][k]['fired']}/{s[d]['by_level'][k]['rules']}" if k in s[d]["by_level"] else "–"
@@ -270,18 +347,18 @@ def write(results: Path, doc: Path, figures: Path) -> None:
     rows = ev["variants"]["short"]["rows"]
     live_somewhere = {r["rule_id"] for r in rows if r["fired"]}
     never = sorted({r["rule_id"] for r in rows} - live_somewhere)
-    L += ["## 8. Luật chết theo thiết kế (tiến trình ngắn)", ""]
+    L += ["## 9. Luật chết theo thiết kế (tiến trình ngắn)", ""]
     for d in designs:
         dead = [r for r in rows if r["design"] == d and not r["fired"]]
-        if dead and len(dead) < len(rules):
+        if dead and len(dead) > 30:
+            det = "; ".join(f"`{k}` {n}" for k, n in s[d]["reasons_detail"].items())
+            L += [f"**{DESIGN_VI[d]}** – {len(dead)} luật ({det}).", ""]
+        elif dead:
             L.append(f"**{DESIGN_VI[d]}** – {len(dead)} luật:")
             L.append("")
             for r in dead:
                 L.append(f"- {rules.get(r['rule_id'], {}).get('title', r['rule_id'])} (`{r['reason']}`)")
             L.append("")
-        elif dead:
-            L += [f"**{DESIGN_VI[d]}** – toàn bộ {len(dead)} luật (nguyên nhân chính: "
-                  f"`{next(iter(s[d]['reasons_detail']))}`).", ""]
     if never:
         L += [f"Luật không kích hoạt ở *bất kỳ* thiết kế nào: {len(never)}.", ""]
     doc.write_text("\n".join(L) + "\n", encoding="utf-8")

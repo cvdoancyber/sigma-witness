@@ -4,6 +4,8 @@ Raw records (JSON lines) keep everything the three eBPF sensor designs need;
 ``sigmawitness.sensors.normalize`` turns them into Sigma events offline:
 
 * ``args``  - execve()/execveat() entry: filename and argv copied in the kernel,
+              once per hook (``hook``: ``tp`` = syscalls:sys_enter_execve[at],
+              ``raw`` = raw_syscalls:sys_enter),
 * ``exec``  - sched_process_exec: pid, old pid, uid, comm, kernel filename, plus
               a ``/proc`` snapshot taken by user space as soon as the record is
               read (the design most user-space agents use),
@@ -22,9 +24,11 @@ from pathlib import Path
 from .bpfload import BpfObject, enable_run_stats, tracepoint_field_offset
 
 MAX_ARGS, ARG_LEN, FNAME_LEN = 32, 256, 256
-HDR = struct.Struct("<IIIIQ")
+HDR = struct.Struct("<HHIIIQ")
 REC_ARGS, REC_EXEC, REC_FORK = 1, 2, 3
-COUNTERS = ("args", "args_lost", "exec", "exec_lost", "fork", "fork_lost", "fname_fault", "argv_fault")
+ARGS_MORE, ARGS_RAW = 1, 2
+COUNTERS = ("args_tp", "args_tp_lost", "args_raw", "args_raw_lost", "exec", "exec_lost", "fork", "fork_lost",
+            "fname_fault", "argv_fault")
 DEFAULT_OBJECT = Path(__file__).resolve().parents[3] / "sensors" / "linux-ebpf" / "execwit.bpf.o"
 
 
@@ -33,8 +37,8 @@ def _cstr(b: bytes) -> str:
 
 
 def decode(raw: bytes, boot_offset: float) -> dict | None:
-    typ, pid, tgid, aux, ts = HDR.unpack_from(raw, 0)
-    rec = {"pid": pid, "tgid": tgid, "ts": round(boot_offset + ts / 1e9, 6)}
+    typ, cpu, pid, tgid, aux, ts = HDR.unpack_from(raw, 0)
+    rec = {"pid": pid, "tgid": tgid, "cpu": cpu, "ts": round(boot_offset + ts / 1e9, 6)}
     off = HDR.size
     if typ == REC_ARGS:
         nargs, arg_len = struct.unpack_from("<II", raw, off)
@@ -43,8 +47,8 @@ def decode(raw: bytes, boot_offset: float) -> dict | None:
         fname = _cstr(raw[base:base + FNAME_LEN])
         abase = base + FNAME_LEN
         args = [_cstr(raw[abase + i * ARG_LEN:abase + (i + 1) * ARG_LEN]) for i in range(min(nargs, MAX_ARGS))]
-        return rec | {"type": "args", "fname": fname, "args": args, "lens": lens[:len(args)],
-                      "arg_len": arg_len, "more": bool(aux & 1)}
+        return rec | {"type": "args", "hook": "raw" if aux & ARGS_RAW else "tp", "fname": fname, "args": args,
+                      "lens": lens[:len(args)], "arg_len": arg_len, "more": bool(aux & ARGS_MORE)}
     if typ == REC_EXEC:
         uid, gid = struct.unpack_from("<II", raw, off)
         comm = _cstr(raw[off + 8:off + 24])
@@ -102,7 +106,7 @@ class ExecSensor:
         for idx, val in ((0, max_args), (1, arg_len), (2, child_off)):
             self.obj.map_update("config", struct.pack("<I", idx), struct.pack("<I", val))
         for p in self.obj.progs:
-            self.obj.attach_tracepoint(p["section"], p["category"], p["event"])
+            self.obj.attach(p)
         self.rb = self.obj.ringbuf("events")
         self.procfs = procfs
         self.boot_offset = time.time() - time.clock_gettime(time.CLOCK_BOOTTIME)

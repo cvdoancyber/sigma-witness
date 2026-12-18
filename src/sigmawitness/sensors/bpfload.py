@@ -2,8 +2,10 @@
 
 Enough for the project's sensor objects and nothing more: maps declared in a
 legacy ``maps`` section (``type, key_size, value_size, max_entries, flags``),
-programs in ``tracepoint/<category>/<event>`` sections, map relocations of
-``ld_imm64`` instructions, and attachment through a tracepoint perf event.
+programs in ``tracepoint/<category>/<event>`` sections (attached through a
+tracepoint perf event, as libbpf does) and ``raw_tracepoint/<name>`` sections
+(attached with ``BPF_RAW_TRACEPOINT_OPEN``), and map relocations of
+``ld_imm64`` instructions.
 No libbpf, BTF or compiler is needed at run time, so the same code runs on
 minimal hosts and on CI runners.
 """
@@ -21,10 +23,10 @@ LIBC = ctypes.CDLL(None, use_errno=True)
 SYS_BPF = {"x86_64": 321, "aarch64": 280}[os.uname().machine]
 SYS_PERF_EVENT_OPEN = {"x86_64": 298, "aarch64": 241}[os.uname().machine]
 BPF_MAP_CREATE, BPF_MAP_LOOKUP_ELEM, BPF_MAP_UPDATE_ELEM, BPF_PROG_LOAD = 0, 1, 2, 5
-BPF_OBJ_GET_INFO_BY_FD, BPF_ENABLE_STATS, BPF_STATS_RUN_TIME = 15, 32, 0
+BPF_OBJ_GET_INFO_BY_FD, BPF_RAW_TRACEPOINT_OPEN, BPF_ENABLE_STATS, BPF_STATS_RUN_TIME = 15, 17, 32, 0
 PROG_INFO_SIZE, PROG_INFO_RUN_STATS = 232, 192     # sizeof(struct bpf_prog_info), offsetof(run_time_ns)
 BPF_MAP_TYPE_RINGBUF = 27
-BPF_PROG_TYPE_TRACEPOINT = 5
+BPF_PROG_TYPE_TRACEPOINT, BPF_PROG_TYPE_RAW_TRACEPOINT = 5, 17
 BPF_PSEUDO_MAP_FD = 1
 PERF_TYPE_TRACEPOINT = 2
 PERF_FLAG_FD_CLOEXEC = 8
@@ -118,7 +120,7 @@ def parse_object(path: str | Path) -> dict:
                                              strict=True)) | {"offset": sym["value"]}
     progs = []
     for i, s in enumerate(secs):
-        if s["type"] != SHT_PROGBITS or not s["name"].startswith("tracepoint/"):
+        if s["type"] != SHT_PROGBITS or not s["name"].startswith(("tracepoint/", "raw_tracepoint/")):
             continue
         func = next((y["name"] for y in syms if y["shndx"] == i and y["type"] == 2), s["name"])
         insns = bytearray(data[s["off"]:s["off"] + s["size"]])
@@ -136,8 +138,11 @@ def parse_object(path: str | Path) -> dict:
                     else:
                         name = sym["name"]
                     relocs.append((r_off, name))
-        _, category, event = s["name"].split("/", 2)
-        progs.append({"section": s["name"], "name": func, "category": category, "event": event,
+        if s["name"].startswith("raw_tracepoint/"):
+            kind, category, event = "raw", None, s["name"].split("/", 1)[1]
+        else:
+            kind, (_, category, event) = "tp", s["name"].split("/", 2)
+        progs.append({"section": s["name"], "name": func, "kind": kind, "category": category, "event": event,
                       "insns": insns, "relocs": relocs})
     lic = next(s for s in secs if s["name"] == "license")
     license_ = data[lic["off"]:lic["off"] + lic["size"]].split(b"\0")[0]
@@ -197,18 +202,19 @@ class BpfObject:
             for r_off, name in p["relocs"]:
                 insns[r_off + 1] = (insns[r_off + 1] & 0x0F) | (BPF_PSEUDO_MAP_FD << 4)
                 struct.pack_into("<i", insns, r_off + 4, self.map_fds[name])
-            self.prog_fds[p["section"]] = self._load(p["name"], bytes(insns), spec["license"])
+            ptype = BPF_PROG_TYPE_RAW_TRACEPOINT if p["kind"] == "raw" else BPF_PROG_TYPE_TRACEPOINT
+            self.prog_fds[p["section"]] = self._load(p["name"], bytes(insns), spec["license"], ptype)
             self.fds.append(self.prog_fds[p["section"]])
         if attach:
             for p in spec["progs"]:
-                self.attach_tracepoint(p["section"], p["category"], p["event"])
+                self.attach(p)
 
-    def _load(self, name: str, insns: bytes, license_: bytes) -> int:
+    def _load(self, name: str, insns: bytes, license_: bytes, prog_type: int = BPF_PROG_TYPE_TRACEPOINT) -> int:
         ibuf = ctypes.create_string_buffer(insns, len(insns))
         lbuf = ctypes.create_string_buffer(license_ + b"\0")
         for level, size in ((0, 0), (1, 1 << 22)):
             log = ctypes.create_string_buffer(max(size, 1))
-            attr = struct.pack("<IIQQIIQII16s", BPF_PROG_TYPE_TRACEPOINT, len(insns) // 8,
+            attr = struct.pack("<IIQQIIQII16s", prog_type, len(insns) // 8,
                                ctypes.addressof(ibuf), ctypes.addressof(lbuf), level, size,
                                ctypes.addressof(log) if size else 0, 0, 0,
                                name[:15].encode().ljust(16, b"\0")).ljust(128, b"\0")
@@ -219,6 +225,18 @@ class BpfObject:
                     tail = log.value.decode(errors="replace")[-2000:]
                     raise OSError(exc.errno, f"verifier rejected {name}: {tail}") from exc
         raise AssertionError("unreachable")
+
+    def attach(self, prog: dict) -> int:
+        if prog["kind"] == "raw":
+            return self.attach_raw_tracepoint(prog["section"], prog["event"])
+        return self.attach_tracepoint(prog["section"], prog["category"], prog["event"])
+
+    def attach_raw_tracepoint(self, section: str, name: str) -> int:
+        nbuf = ctypes.create_string_buffer(name.encode())
+        fd = bpf(BPF_RAW_TRACEPOINT_OPEN, struct.pack("<QI", ctypes.addressof(nbuf),
+                                                      self.prog_fds[section]).ljust(16, b"\0"))
+        self.fds.append(fd)
+        return fd
 
     def attach_tracepoint(self, section: str, category: str, event: str) -> int:
         tp = int((tracefs_root() / "events" / category / event / "id").read_text())

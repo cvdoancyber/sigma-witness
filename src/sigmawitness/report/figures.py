@@ -18,14 +18,18 @@ import matplotlib.pyplot as plt  # noqa: E402
 BLUE, ORANGE, AQUA, YELLOW, GREY = "#257de0", "#f47230", "#00b894", "#f2a600", "#9a9a9a"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 DESIGN_VI = {"audit-execve": "audit · EXECVE", "audit-proctitle": "audit · PROCTITLE",
-             "ebpf-kernel": "eBPF · argv chép trong kernel", "ebpf-procfs": "eBPF + đọc /proc",
+             "ebpf-kernel": "eBPF · argv (tracepoint sys_enter_execve)",
+             "ebpf-raw": "eBPF · argv (raw tracepoint sys_enter)", "ebpf-procfs": "eBPF + đọc /proc",
              "ebpf-comm": "eBPF · chỉ tên tác vụ (comm)"}
 VARIANT_VI = {"short": "tiến trình ngắn (thoát ngay)", "long": "tiến trình sống 1,5 s"}
-CAUSE_VI = {"unavailable": "cảm biến không có trường", "truncated": "giá trị bị cắt ngắn",
-            "value_differs": "giá trị khác", "path_canonicalised": "đường dẫn bị chuẩn hoá",
-            "task_name_only": "chỉ có tên tác vụ", "event_missing": "không thấy sự kiện", "other": "khác"}
-CAUSE_COLOR = {"unavailable": BLUE, "truncated": ORANGE, "value_differs": AQUA, "path_canonicalised": YELLOW,
-               "task_name_only": YELLOW, "event_missing": GREY, "other": "#c9c9c9"}
+CAUSE_VI = {"unavailable": "cảm biến không có trường", "record_lost": "bản ghi bị mất",
+            "truncated": "giá trị bị cắt ngắn", "value_differs": "giá trị khác",
+            "path_canonicalised": "đường dẫn bị chuẩn hoá", "task_name_only": "chỉ có tên tác vụ",
+            "event_missing": "không thấy sự kiện", "other": "khác"}
+# one fixed colour per cause (categorical slots in their validated order; "other" stays neutral)
+CAUSE_COLOR = {"unavailable": "#257de0", "record_lost": "#f47230", "truncated": "#00b894",
+               "value_differs": "#f2a600", "path_canonicalised": "#ee7fac", "task_name_only": "#008a17",
+               "event_missing": "#6a4ce2", "other": "#c9c9c9"}
 
 plt.rcParams.update({"font.family": ["Inter", "DejaVu Sans"], "axes.titleweight": "regular"})
 
@@ -36,6 +40,18 @@ def _style(ax, grid_axis="x"):
     ax.tick_params(colors=INK2, labelsize=8)
     ax.grid(axis=grid_axis, color=GRID, linewidth=0.6)
     ax.set_axisbelow(True)
+
+
+def _legend_above(ax, ncol: int) -> int:
+    """Legend between the title and the plot, so it never covers a bar; returns the rows it takes."""
+    n = len(ax.get_legend_handles_labels()[0])
+    ax.legend(fontsize=7, frameon=False, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=ncol,
+              handlelength=1.2, columnspacing=1.4, borderaxespad=0.2)
+    return -(-n // ncol)
+
+
+def _title(ax, text: str, legend_rows: int) -> None:
+    ax.set_title(text, color=INK, fontsize=10, loc="left", pad=8 + 13 * legend_rows)
 
 
 def _designs(ev: dict) -> list[str]:
@@ -55,7 +71,7 @@ def fig_coverage(ev: dict, out: Path) -> None:
         vals = [100 * summ[d]["coverage"] for d in designs]
         ax.barh(ys, vals, height=h * 0.86, color=(BLUE, ORANGE)[j], label=VARIANT_VI[v])
         for y, d, val in zip(ys, designs, vals, strict=True):
-            ax.text(min(val, 100) + 1.2, y, f"{summ[d]['fired']}/{summ[d]['rules']}", va="center",
+            ax.text((val if val < 90 else 100) + 1.2, y, f"{summ[d]['fired']}/{summ[d]['rules']}", va="center",
                     fontsize=7, color=INK2)
     ax.axvline(100, color=INK2, lw=0.8, ls=(0, (3, 3)))
     ax.text(100, len(designs) - 0.45, "độ phủ khai báo", fontsize=7, color=INK2, ha="right", va="bottom")
@@ -65,11 +81,9 @@ def fig_coverage(ev: dict, out: Path) -> None:
     ax.set_xlim(0, 112)
     ax.set_xlabel("% luật Sigma kích hoạt trên thực thi nhân chứng của chính nó", fontsize=8, color=INK)
     n = ev["campaign"]["witnesses"]
-    ax.set_title(f"Độ phủ thực theo thiết kế cảm biến ({n} luật Linux process_creation)", color=INK,
-                 fontsize=10, loc="left")
-    ax.legend(fontsize=7, frameon=False, loc="lower right")
+    _title(ax, f"Độ phủ thực theo thiết kế cảm biến – {n} luật Linux process_creation", _legend_above(ax, 2))
     fig.tight_layout()
-    fig.savefig(out)
+    fig.savefig(out, bbox_inches="tight", pad_inches=0.12)
     plt.close(fig)
 
 
@@ -93,10 +107,9 @@ def fig_causes(ev: dict, out: Path, variant: str = "short") -> None:
     ax.set_yticklabels([DESIGN_VI[d] for d in designs], fontsize=8, color=INK)
     ax.invert_yaxis()
     ax.set_xlabel("số luật không kích hoạt", fontsize=8, color=INK)
-    ax.set_title(f"Vì sao luật chết ({VARIANT_VI[variant]})", color=INK, fontsize=10, loc="left")
-    ax.legend(fontsize=7, frameon=False, loc="lower right")
+    _title(ax, f"Vì sao luật chết – {VARIANT_VI[variant]}", _legend_above(ax, 3))
     fig.tight_layout()
-    fig.savefig(out)
+    fig.savefig(out, bbox_inches="tight", pad_inches=0.12)
     plt.close(fig)
 
 
@@ -129,7 +142,35 @@ def fig_cap_sweep(ev: dict, out: Path) -> None:
     cb.ax.tick_params(labelsize=7, colors=INK2)
     fig.text(0.01, 0.01, "Ô viền cam: mặc định của bcc execsnoop (20 tham số × 127 ký tự).", fontsize=7, color=INK2)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
-    fig.savefig(out)
+    fig.savefig(out, bbox_inches="tight", pad_inches=0.12)
+    plt.close(fig)
+
+
+def fig_hooks(ev: dict, out: Path, variant: str = "short") -> None:
+    by_cpu = ev["variants"].get(variant, {}).get("hooks_by_cpu") or {}
+    if not by_cpu or "None" in by_cpu:
+        return
+    cpus = list(by_cpu)
+    series = (("tp", "tracepoint syscalls:sys_enter_execve", BLUE), ("raw", "raw tracepoint sys_enter", ORANGE))
+    fig, ax = plt.subplots(figsize=(7.0, 0.55 * len(cpus) + 1.6), dpi=160)
+    _style(ax)
+    h = 0.8 / len(series)
+    for j, (key, label, color) in enumerate(series):
+        ys = [i - 0.4 + h / 2 + j * h for i in range(len(cpus))]
+        vals = [100 * by_cpu[c][key] / by_cpu[c]["witnesses"] for c in cpus]
+        ax.barh(ys, vals, height=h * 0.86, color=color, label=label)
+        for y, c, v in zip(ys, cpus, vals, strict=True):
+            ax.text(v + 1, y, f"{by_cpu[c][key]}/{by_cpu[c]['witnesses']}", va="center", fontsize=7, color=INK2)
+    ax.set_yticks(range(len(cpus)))
+    ax.set_yticklabels([f"CPU {c}" for c in cpus], fontsize=8, color=INK)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 112)
+    ax.set_xlabel("% nhân chứng có bản ghi argv từ hook", fontsize=8, color=INK)
+    _title(ax, f"Bản ghi argv theo CPU và hook eBPF – {VARIANT_VI[variant]}", _legend_above(ax, 2))
+    fig.text(0.01, 0.01, f"Kernel {ev['campaign']['kernel']}; nhân chứng được ghim lần lượt vào từng CPU.",
+             fontsize=7, color=INK2)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.savefig(out, bbox_inches="tight", pad_inches=0.12)
     plt.close(fig)
 
 
@@ -141,7 +182,7 @@ def make_all(results: Path, figdir: Path) -> list[Path]:
     ev = json.loads(p.read_text())
     out = []
     for name, fn in (("fig1_coverage.png", fig_coverage), ("fig2_root_causes.png", fig_causes),
-                     ("fig3_cap_sweep.png", fig_cap_sweep)):
+                     ("fig3_cap_sweep.png", fig_cap_sweep), ("fig4_hooks_by_cpu.png", fig_hooks)):
         fn(ev, figdir / name)
         if (figdir / name).exists():
             out.append(figdir / name)

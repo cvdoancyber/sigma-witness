@@ -59,6 +59,37 @@ def test_ebpf_designs_from_raw_records():
     assert full["CommandLine"] == "dd if=/dev/zero of=" + "a" * 200
 
 
+def test_ebpf_designs_take_argv_from_their_own_hook():
+    recs = [
+        {"type": "args", "hook": "raw", "pid": 300, "tgid": 300, "fname": "/bin/id", "args": ["id", "-u"],
+         "lens": [3, 3], "arg_len": 256, "more": False, "ts": 0},
+        {"type": "exec", "pid": 300, "tgid": 300, "old_pid": 300, "uid": 0, "gid": 0, "comm": "id",
+         "fname": "/bin/id", "ts": 0},
+    ]
+    assert ebpf_events(recs, "ebpf-raw")[300]["CommandLine"] == "id -u"
+    assert ebpf_events(recs, "ebpf-kernel")[300]["CommandLine"] is None     # the tracepoint record never came
+
+
+def test_root_cause_separates_lost_records_from_missing_fields():
+    from sigmawitness.evaluate import root_cause
+    from sigmawitness.witness import Witness
+    r = rule_from_yaml("""
+title: t
+logsource: {product: linux, category: process_creation}
+detection:
+  sel: {Image|endswith: /id, CommandLine|contains: ' -u', CurrentDirectory: /tmp}
+  condition: sel
+""")
+    exp = {"Image": "/usr/bin/id", "CommandLine": "id -u", "ParentImage": "/usr/local/libexec/swit/wlaunch",
+           "ParentCommandLine": "wlaunch", "CurrentDirectory": "/tmp", "User": "root", "LogonId": None}
+    w = Witness(rule_id="t", image=exp["Image"], argv=["id", "-u"], parent_image=exp["ParentImage"],
+                parent_argv=["wlaunch"], cwd="/tmp", uid=0, loginuid=None, expected=exp, conjunction=0)
+    lost = dict(exp, CommandLine=None, CurrentDirectory=None)
+    assert root_cause(r, w, lost, "ebpf-raw") == "record_lost:CommandLine"
+    assert root_cause(r, w, dict(exp, CurrentDirectory=None), "ebpf-raw") == "unavailable:CurrentDirectory"
+    assert root_cause(r, w, None, "ebpf-raw") == "event_missing"
+
+
 def test_contract_apply():
     ev = {"Image": "/bin/dd", "CommandLine": "dd " + "x" * 200, "ParentImage": "/usr/sbin/sshd",
           "ParentCommandLine": "sshd", "CurrentDirectory": "/", "User": "root", "LogonId": None}

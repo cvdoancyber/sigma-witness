@@ -93,6 +93,7 @@ class Started:
     launcher_pid: int
     pid_fd: int
     t_start: float
+    cpu: int | None = None
 
 
 class WitnessRunner:
@@ -101,7 +102,7 @@ class WitnessRunner:
         self.scratch = scratch
         os.makedirs(scratch, exist_ok=True)
 
-    def start(self, w: Witness, slow: bool = False) -> Started:
+    def start(self, w: Witness, slow: bool = False, cpu: int | None = None) -> Started:
         spec_r, spec_w = os.pipe()
         pid_r, pid_w = os.pipe()
         t0 = time.time()
@@ -110,6 +111,8 @@ class WitnessRunner:
             try:
                 os.close(spec_w)
                 os.close(pid_r)
+                if cpu is not None:                    # the witness inherits the launcher's CPU
+                    os.sched_setaffinity(0, {cpu})
                 _stage(w, self.binary, self.scratch)
                 a, b = os.dup(spec_r), os.dup(pid_w)
                 os.dup2(a, 3)
@@ -123,7 +126,7 @@ class WitnessRunner:
         os.close(pid_w)
         os.write(spec_w, job_bytes(w, slow))
         os.close(spec_w)
-        return Started(w, pid, pid_r, t0)
+        return Started(w, pid, pid_r, t0, cpu)
 
     @staticmethod
     def finish(s: Started) -> dict:
@@ -135,22 +138,28 @@ class WitnessRunner:
         child = int(raw.strip() or -1)
         return {"rule_id": s.witness.rule_id, "launcher_pid": s.launcher_pid, "child_pid": child,
                 "t_start": round(s.t_start, 6), "t_end": round(time.time(), 6),
-                "exit": os.waitstatus_to_exitcode(status)}
+                "exit": os.waitstatus_to_exitcode(status), "cpu": s.cpu}
 
-    def run(self, w: Witness, slow: bool = False) -> dict:
-        return self.finish(self.start(w, slow))
+    def run(self, w: Witness, slow: bool = False, cpu: int | None = None) -> dict:
+        return self.finish(self.start(w, slow, cpu))
 
-    def run_all(self, witnesses: list[Witness], slow: bool = False, gap: float = 0.02) -> list[dict]:
-        """Sequential for short-lived witnesses; overlapping (all started, then reaped) for slow ones."""
+    def run_all(self, witnesses: list[Witness], slow: bool = False, gap: float = 0.02,
+                pin: bool = True) -> list[dict]:
+        """Sequential for short-lived witnesses; overlapping (all started, then reaped) for slow ones.
+
+        With ``pin``, witness ``i`` runs on the ``i``-th usable CPU modulo their number, so that every
+        CPU is exercised equally and per-CPU sensor behaviour can be told apart.
+        """
+        cpus = sorted(os.sched_getaffinity(0)) if pin else [None]
         if not slow:
             out = []
-            for w in witnesses:
-                out.append(self.run(w))
+            for i, w in enumerate(witnesses):
+                out.append(self.run(w, cpu=cpus[i % len(cpus)]))
                 time.sleep(gap)
             return out
         started = []
-        for w in witnesses:
-            started.append(self.start(w, slow=True))
+        for i, w in enumerate(witnesses):
+            started.append(self.start(w, slow=True, cpu=cpus[i % len(cpus)]))
             time.sleep(gap)
         return [self.finish(s) for s in started]
 

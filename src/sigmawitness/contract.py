@@ -41,6 +41,7 @@ CONTRACTS = {
                   "ParentImage": "task name (basename, 15 chars)", "ParentCommandLine": None,
                   "CurrentDirectory": None, "User": "yes", "LogonId": None},
 }
+CONTRACTS["ebpf-raw"] = CONTRACTS["ebpf-kernel"]   # same documented behaviour; only the kernel hook differs
 
 
 def canonical(path: str | None) -> str | None:
@@ -81,7 +82,7 @@ def apply(ev: dict, design: str, short_lived: bool = True, max_args: int = BCC_M
         if design == "audit-proctitle":
             out["CommandLine"], out["ParentCommandLine"] = _proctitle(ev["CommandLine"]), \
                 _proctitle(ev["ParentCommandLine"])
-    elif design == "ebpf-kernel":
+    elif design in ("ebpf-kernel", "ebpf-raw"):
         out["CommandLine"] = _argv_capped(ev["CommandLine"], max_args, arg_len)
         out["ParentCommandLine"] = _argv_capped(ev["ParentCommandLine"], max_args, arg_len)
         out["CurrentDirectory"] = out["LogonId"] = None

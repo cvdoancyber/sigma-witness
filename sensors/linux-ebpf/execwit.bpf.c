@@ -2,13 +2,18 @@
 //
 // execwit - process-execution sensor used by sigma-witness.
 //
-// One object provides the raw material for three sensor designs:
-//   * kernel-argv : argv and filename copied in the kernel at execve() entry
-//                   (bounded like bcc's execsnoop: MAX_ARGS x ARG_LEN),
+// One object provides the raw material for four sensor designs:
+//   * kernel-argv : argv and filename copied in the kernel at execve() entry,
+//                   from two different hooks recorded side by side:
+//                   - the per-syscall tracepoints syscalls:sys_enter_execve[at]
+//                     (as libbpf-tools' execsnoop and bpftrace scripts do),
+//                   - the raw tracepoint raw_syscalls:sys_enter, filtered on
+//                     the syscall number (as Falco and Tracee do);
 //   * procfs      : only the pid is taken from the kernel, user space reads
 //                   /proc/<pid>/... afterwards,
 //   * comm-only   : only the 16-byte task name.
-// Records go to one ring buffer; user space joins them (sigmawitness/sensors).
+// Records go to one ring buffer and carry the CPU they were produced on;
+// user space joins them (sigmawitness/sensors).
 //
 // Maps use the legacy "maps" section layout so that the project's own
 // dependency-free loader (no libbpf, no BTF) can create them.
@@ -21,17 +26,37 @@
 #define ARG_LEN 256
 #define FNAME_LEN 256
 
+#if defined(__TARGET_ARCH_x86)
+#define NR_EXECVE 59
+#define NR_EXECVEAT 322
+#define PT_ARG0 112             /* offsetof(struct pt_regs, di) */
+#define PT_ARG1 104             /* si */
+#define PT_ARG2 96              /* dx */
+#elif defined(__TARGET_ARCH_arm64)
+#define NR_EXECVE 221
+#define NR_EXECVEAT 281
+#define PT_ARG0 0               /* offsetof(struct pt_regs, regs[0]) */
+#define PT_ARG1 8
+#define PT_ARG2 16
+#else
+#error "build with -D__TARGET_ARCH_x86 or -D__TARGET_ARCH_arm64"
+#endif
+
 enum { REC_ARGS = 1, REC_EXEC = 2, REC_FORK = 3 };
+enum { HOOK_TP = 0, HOOK_RAW = 1 };
+#define ARGS_MORE 1             /* aux flags of REC_ARGS */
+#define ARGS_RAW 2
 
 struct legacy_map_def {
     unsigned int type, key_size, value_size, max_entries, map_flags;
 };
 
 struct hdr {
-    __u32 type;
+    __u16 type;
+    __u16 cpu;      /* bpf_get_smp_processor_id() */
     __u32 pid;      /* tid of the current task */
     __u32 tgid;
-    __u32 aux;      /* REC_EXEC: old_pid, REC_FORK: child pid, REC_ARGS: flags */
+    __u32 aux;      /* REC_EXEC: old_pid, REC_FORK: child pid, REC_ARGS: ARGS_* flags */
     __u64 ts;       /* bpf_ktime_get_boot_ns() */
 };
 
@@ -63,8 +88,8 @@ struct legacy_map_def SEC("maps") config = {
 };
 
 /* Health counters read by user space: records emitted / lost, user-memory copies that faulted. */
-enum { CTR_ARGS, CTR_ARGS_LOST, CTR_EXEC, CTR_EXEC_LOST, CTR_FORK, CTR_FORK_LOST, CTR_FNAME_FAULT,
-       CTR_ARGV_FAULT, NCTR };
+enum { CTR_ARGS_TP, CTR_ARGS_TP_LOST, CTR_ARGS_RAW, CTR_ARGS_RAW_LOST, CTR_EXEC, CTR_EXEC_LOST, CTR_FORK,
+       CTR_FORK_LOST, CTR_FNAME_FAULT, CTR_ARGV_FAULT, NCTR };
 struct legacy_map_def SEC("maps") counters = {
     .type = BPF_MAP_TYPE_ARRAY, .key_size = 4, .value_size = 8, .max_entries = NCTR,
 };
@@ -83,7 +108,7 @@ static __always_inline __u32 cfg(__u32 idx, __u32 dflt, __u32 max)
     return x > max ? max : x;
 }
 
-static __always_inline int capture(const char *filename, const char *const *argv)
+static __always_inline int capture(const char *filename, const char *const *argv, __u32 hook)
 {
     __u32 zero = 0;
     struct args_rec *r = bpf_map_lookup_elem(&scratch, &zero);
@@ -93,9 +118,10 @@ static __always_inline int capture(const char *filename, const char *const *argv
     __u32 arg_len = cfg(1, ARG_LEN, ARG_LEN);
     __u64 id = bpf_get_current_pid_tgid();
     r->h.type = REC_ARGS;
+    r->h.cpu = bpf_get_smp_processor_id();
     r->h.pid = (__u32)id;
     r->h.tgid = id >> 32;
-    r->h.aux = 0;
+    r->h.aux = hook == HOOK_RAW ? ARGS_RAW : 0;
     r->h.ts = bpf_ktime_get_boot_ns();
     r->nargs = 0;
     r->arg_len = arg_len;
@@ -110,7 +136,7 @@ static __always_inline int capture(const char *filename, const char *const *argv
         if (!p)
             break;
         if ((__u32)i >= max_args) {
-            r->h.aux |= 1;      /* more arguments than captured */
+            r->h.aux |= ARGS_MORE;
             break;
         }
         long n = bpf_probe_read_user_str(r->args[i], arg_len, p);
@@ -119,7 +145,11 @@ static __always_inline int capture(const char *filename, const char *const *argv
         r->len[i] = n > 0 ? (__u32)n : 0;
         r->nargs = i + 1;
     }
-    count(bpf_ringbuf_output(&events, r, sizeof(*r), 0) ? CTR_ARGS_LOST : CTR_ARGS);
+    long err = bpf_ringbuf_output(&events, r, sizeof(*r), 0);
+    if (hook == HOOK_RAW)
+        count(err ? CTR_ARGS_RAW_LOST : CTR_ARGS_RAW);
+    else
+        count(err ? CTR_ARGS_TP_LOST : CTR_ARGS_TP);
     return 0;
 }
 
@@ -146,13 +176,44 @@ struct enter_execveat_ctx {
 SEC("tracepoint/syscalls/sys_enter_execve")
 int enter_execve(struct enter_execve_ctx *ctx)
 {
-    return capture(ctx->filename, ctx->argv);
+    return capture(ctx->filename, ctx->argv, HOOK_TP);
 }
 
 SEC("tracepoint/syscalls/sys_enter_execveat")
 int enter_execveat(struct enter_execveat_ctx *ctx)
 {
-    return capture(ctx->filename, ctx->argv);
+    return capture(ctx->filename, ctx->argv, HOOK_TP);
+}
+
+/* raw_syscalls:sys_enter(struct pt_regs *regs, long id) - runs for every system call */
+struct raw_sys_enter_ctx {
+    __u64 regs;
+    __u64 id;
+};
+
+static __always_inline const void *reg(__u64 regs, int off)
+{
+    const void *v = NULL;
+    bpf_probe_read_kernel(&v, sizeof(v), (const void *)regs + off);
+    return v;
+}
+
+SEC("raw_tracepoint/sys_enter")
+int raw_sys_enter(struct raw_sys_enter_ctx *ctx)
+{
+    __u64 regs = ctx->regs;
+    const char *filename;
+    const char *const *argv;
+    if (ctx->id == NR_EXECVE) {
+        filename = reg(regs, PT_ARG0);
+        argv = reg(regs, PT_ARG1);
+    } else if (ctx->id == NR_EXECVEAT) {
+        filename = reg(regs, PT_ARG1);
+        argv = reg(regs, PT_ARG2);
+    } else {
+        return 0;
+    }
+    return capture(filename, argv, HOOK_RAW);
 }
 
 struct sched_exec_ctx {
@@ -173,6 +234,7 @@ int process_exec(struct sched_exec_ctx *ctx)
     __u64 id = bpf_get_current_pid_tgid();
     __u64 ug = bpf_get_current_uid_gid();
     e->h.type = REC_EXEC;
+    e->h.cpu = bpf_get_smp_processor_id();
     e->h.pid = (__u32)ctx->pid;
     e->h.tgid = id >> 32;
     e->h.aux = (__u32)ctx->old_pid;
@@ -199,6 +261,7 @@ int process_fork(void *ctx)
     bpf_probe_read_kernel(&child, sizeof(child), ctx + off);
     __u64 id = bpf_get_current_pid_tgid();
     f->type = REC_FORK;
+    f->cpu = bpf_get_smp_processor_id();
     f->pid = (__u32)id;
     f->tgid = id >> 32;
     f->aux = (__u32)child;

@@ -1,6 +1,6 @@
 """Turn raw sensor records into Sigma ``process_creation`` events, one design at a time.
 
-Five sensor designs are derived from two raw streams recorded at the same time:
+Six sensor designs are derived from two raw streams recorded at the same time:
 
 =================  ======  =========================================================
 design             stream  how each Sigma field is obtained
@@ -11,9 +11,12 @@ audit-execve       audit   Image = SYSCALL ``exe``; CommandLine = EXECVE args;
 audit-proctitle    audit   as above, but CommandLine = PROCTITLE (kernel keeps
                            at most 128 bytes of it)
 ebpf-kernel        ebpf    Image = filename handed to execve; CommandLine = argv
-                           copied in the kernel, capped like bcc's execsnoop
-                           (20 args x 128 bytes); parent from fork/exec records;
-                           no working directory or login uid
+                           copied in the kernel from the syscalls:sys_enter_execve
+                           tracepoint, capped like bcc's execsnoop (20 args x 128
+                           bytes); parent from fork/exec records; no working
+                           directory or login uid
+ebpf-raw           ebpf    as ebpf-kernel, but argv is copied from the raw
+                           tracepoint raw_syscalls:sys_enter (Falco/Tracee style)
 ebpf-procfs        ebpf    kernel gives the pid only; every field is read from
                            /proc by user space as soon as the record arrives
 ebpf-comm          ebpf    the 16-byte task name only (Image = comm)
@@ -29,9 +32,10 @@ import pwd
 import re
 from functools import lru_cache
 
-DESIGNS = ("audit-execve", "audit-proctitle", "ebpf-kernel", "ebpf-procfs", "ebpf-comm")
-STREAM = {"audit-execve": "audit", "audit-proctitle": "audit", "ebpf-kernel": "ebpf", "ebpf-procfs": "ebpf",
-          "ebpf-comm": "ebpf"}
+DESIGNS = ("audit-execve", "audit-proctitle", "ebpf-kernel", "ebpf-raw", "ebpf-procfs", "ebpf-comm")
+STREAM = {"audit-execve": "audit", "audit-proctitle": "audit", "ebpf-kernel": "ebpf", "ebpf-raw": "ebpf",
+          "ebpf-procfs": "ebpf", "ebpf-comm": "ebpf"}
+ARGV_HOOK = {"ebpf-kernel": "tp", "ebpf-raw": "raw"}       # which kernel hook supplies argv
 BCC_MAX_ARGS, BCC_ARG_LEN = 20, 128            # bcc execsnoop defaults (MAXARG, ARGSIZE)
 PROCTITLE_MAX = 128                            # kernel/audit: MAX_PROCTITLE_AUDIT_LEN
 _KV = re.compile(r'([\w\[\]]+)=("(?:[^"]*)"|\S+)')
@@ -128,6 +132,7 @@ def _capped(args: list[str], max_args: int, arg_len: int) -> list[str]:
 
 def ebpf_events(records: list[dict], design: str, max_args: int = BCC_MAX_ARGS,
                 arg_len: int = BCC_ARG_LEN) -> dict[int, dict]:
+    hook = ARGV_HOOK.get(design, "raw")
     parent_of: dict[int, int] = {}
     last_args: dict[int, dict] = {}
     table: dict[int, tuple[str | None, str | None, str | None]] = {}   # tgid -> image, cmdline, comm
@@ -137,7 +142,8 @@ def ebpf_events(records: list[dict], design: str, max_args: int = BCC_MAX_ARGS,
         if t == "fork":
             parent_of[r["child"]] = r["tgid"]
         elif t == "args":
-            last_args[r["pid"]] = r
+            if r.get("hook", "tp") == hook:
+                last_args[r["pid"]] = r
         elif t == "exec":
             pid = r["pid"]
             a = last_args.pop(r["old_pid"], None) or last_args.pop(pid, None)
@@ -145,7 +151,7 @@ def ebpf_events(records: list[dict], design: str, max_args: int = BCC_MAX_ARGS,
             ppid = parent_of.get(pid)
             par = table.get(ppid, (None, None, None)) if ppid is not None else (None, None, None)
             user = user_name(r["uid"])
-            if design == "ebpf-kernel":
+            if design in ARGV_HOOK:
                 ev = {"Image": r["fname"], "CommandLine": cmd, "ParentImage": par[0], "ParentCommandLine": par[1],
                       "CurrentDirectory": None, "User": user, "LogonId": None}
             elif design == "ebpf-comm":
