@@ -50,9 +50,9 @@ thực sự chạy được** trên từng thiết kế.
 ## Kết quả chính
 
 <!-- RESULTS-TABLE:BEGIN -->
+_Số liệu chiến dịch trên kernel (chạy trong GitHub Actions) sẽ được đưa vào đây; kết quả tĩnh đã có trong
+[`docs/RESULTS.md`](docs/RESULTS.md)._
 <!-- RESULTS-TABLE:END -->
-
-<p align="center"><img src="docs/figures/fig1_coverage.png" width="680" alt="Độ phủ thực theo thiết kế cảm biến"></p>
 
 ## An toàn
 

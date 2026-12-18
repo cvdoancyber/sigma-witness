@@ -123,6 +123,8 @@ def readme_table(ev: dict, wits: dict | None = None) -> list[str]:
     if found:
         out += ["", "**Hành vi kernel làm luật chết âm thầm, do phép đo phát hiện** (hợp đồng tĩnh không thấy):", "",
                 *found]
+    out += ["", '<p align="center"><img src="docs/figures/fig1_coverage.png" width="680" '
+            'alt="Độ phủ thực theo thiết kế cảm biến"></p>']
     return out
 
 
