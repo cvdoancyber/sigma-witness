@@ -15,6 +15,7 @@ SOURCE_VI = {"core": "luật chính (rules/)", "hunting": "săn tìm (rules-thre
              "emerging": "mối đe doạ mới (rules-emerging-threats/)"}
 STALE_PROCTITLE = "proctitle_stale_after_loginuid"
 TP_HOOK_SKIPPED = "syscall_tracepoint_bpf_skipped"
+PROCFS_IN_TIME = "procfs_read_before_exit"
 HOOK_VI = {"tp": "tracepoint `syscalls:sys_enter_execve[at]`", "raw": "raw tracepoint `raw_syscalls:sys_enter`"}
 REGRESSION_URL = "https://patchew.org/linux/20260816133101.83109-1-admin@ptr1337.dev/"
 
@@ -41,6 +42,8 @@ def explain(row: dict, wit: dict) -> str:
         return STALE_PROCTITLE
     if row["design"] == "ebpf-kernel" and (row["reason"] or "").startswith("record_lost:"):
         return TP_HOOK_SKIPPED
+    if row["design"] == "ebpf-procfs" and row["fired"] and not row["predicted"]:
+        return PROCFS_IN_TIME
     return row["reason"] or "fired"
 
 
@@ -94,10 +97,19 @@ def summary_lines(ev: dict, static: dict, wits: dict) -> list[str]:
     lines.append("- **Độ phủ thực khác xa nhau giữa các thiết kế cảm biến** dù cùng một bộ luật: " + "; ".join(parts)
                  + f". Thiết kế tốt nhất là {DESIGN_VI[best]}.")
     dead_static = {d: len(v["statically_dead"]) for d, v in static["designs"].items()}
-    agree = [s[d]["prediction"]["agreement"] for d in _designs(ev)]
-    lines.append(f"- **Linter tĩnh \"hợp đồng trường\"** dự đoán đúng kết quả đo trên kernel ở "
-                 f"{_pct(min(agree))}–{_pct(max(agree))} số luật tuỳ thiết kế; số luật *không bao giờ* kích hoạt "
-                 "được theo hợp đồng: " + ", ".join(f"{DESIGN_VI[d]} {k}" for d, k in dead_static.items()) + ".")
+    agree = {d: s[d]["prediction"]["agreement"] for d in _designs(ev)}
+    good = [a for a in agree.values() if a >= 0.9]
+    off = {d: a for d, a in agree.items() if a < 0.9}
+    why_off = {"ebpf-procfs": "hợp đồng lấy trường hợp xấu nhất – tiến trình đã thoát – còn thực tế bộ đọc /proc "
+                              "thường đọc kịp",
+               "ebpf-kernel": "bản ghi argv của hook tracepoint bị mất"}
+    txt = (f"- **Linter tĩnh \"hợp đồng trường\"** dự đoán đúng kết quả đo trên kernel ở "
+           f"{_pct(min(good))}–{_pct(max(good))} số luật" if good else "- **Linter tĩnh \"hợp đồng trường\"**")
+    if off:
+        txt += (" với các thiết kế còn lại; lệch ở " if good else " lệch ở ") + "; ".join(
+            f"{DESIGN_VI[d]} ({_pct(a)}: {why_off.get(d, 'xem mục 5')})" for d, a in off.items())
+    lines.append(txt + ". Số luật *không bao giờ* kích hoạt được theo hợp đồng: "
+                 + ", ".join(f"{DESIGN_VI[d]} {k}" for d, k in dead_static.items()) + ".")
     lines += kernel_findings(ev, wits)
     if static.get("defects"):
         lines.append(f"- {len(static['defects'])} luật có lỗi nội dung không phụ thuộc cảm biến (ví dụ dấu `\\` "
@@ -252,6 +264,27 @@ def write(results: Path, doc: Path, figures: Path) -> None:
         L.append(f"| {DESIGN_VI[d]} | {ctr} | {s[d]['fired']}/{s[d]['rules']} ({_pct(s[d]['coverage'])}) | {lt} "
                  f"| {t['effective']}/{t['claimed']} |")
     L.append("")
+    race = {v: ev["variants"][v].get("procfs_race") for v in ev["variants"] if ev["variants"][v].get("procfs_race")}
+    if race:
+        L += ["**Thiết kế eBPF + /proc là một cuộc đua.** User space chụp `/proc/<pid>` ngay khi nhận bản ghi exec; "
+              "kết quả phụ thuộc việc tiến trình còn sống lúc đó hay không. Thời gian tính từ bản ghi exec (đồng hồ "
+              "kernel) tới lúc đọc `/proc`:", "",
+              "| Biến thể | Đọc kịp | Không kịp | Độ trễ khi đọc kịp (trung vị / p90 / max) | Độ trễ khi không kịp "
+              "(trung vị) |", "|---|---|---|---|---|"]
+        for v, r in race.items():
+            q, m = r.get("latency_us_read"), r.get("latency_us_missed")
+            qt = f"{q['p50']:.0f} / {q['p90']:.0f} / {q['max']:.0f} µs" if q else "–"
+            mt = f"{m['p50']:.0f} µs" if m else "–"
+            L.append(f"| {VARIANT_VI[v]} | {r['read']} | {r['missed']} | {qt} | {mt} |")
+        L.append("")
+        sh = race.get("short")
+        if sh and sh["read"] + sh["missed"]:
+            n_sh = sh["read"] + sh["missed"]
+            verdict = ("thắng cuộc đua ở phần lớn" if sh["read"] * 2 >= n_sh else "chỉ thắng ở một phần nhỏ")
+            L += [f"Hợp đồng tĩnh lấy trường hợp xấu nhất (tiến trình đã thoát) cho nhân chứng thoát ngay; trên máy "
+                  f"chạy chiến dịch, bộ đọc của đề tài {verdict} số nhân chứng ({sh['read']}/{n_sh}). Kết quả này phụ "
+                  "thuộc tải máy và độ trễ của agent (gom sự kiện theo lô, xử lý chậm): độ trễ càng lớn thì càng "
+                  "nhiều tiến trình ngắn mất hết trường.", ""]
     # ------------------------------------------------------------------ causes
     L += ["## 4. Vì sao luật chết", "", f"![Nguyên nhân]({rel}/fig2_root_causes.png)", "",
           "Nguyên nhân được xác định bằng cách so từng trường mà luật dùng giữa sự kiện cảm biến tạo ra và sự kiện "
@@ -267,9 +300,9 @@ def write(results: Path, doc: Path, figures: Path) -> None:
     L.append("")
     # ------------------------------------------------------------------ predictions
     L += ["## 5. Dự đoán tĩnh (hợp đồng trường) so với đo trên kernel", "",
-          "Dự đoán: áp hợp đồng của thiết kế lên sự kiện lý tưởng của nhân chứng rồi chạy luật – không cần kernel. "
-          "\"Chết tĩnh\": không nhân chứng nào của luật sống sót qua hợp đồng (tổng hợp nhân chứng có ràng buộc "
-          "hợp đồng).", "",
+          "Dự đoán: áp hợp đồng của thiết kế lên sự kiện lý tưởng của nhân chứng rồi chạy luật – không cần kernel "
+          "(với /proc, tiến trình ngắn lấy trường hợp xấu nhất: đã thoát). \"Chết tĩnh\": không nhân chứng nào "
+          "của luật sống sót qua hợp đồng ngay cả trong trường hợp tốt nhất của thiết kế.", "",
           "| Thiết kế | Biến thể | Khớp | Đúng sống | Đúng chết | Dự đoán sống nhưng chết | Dự đoán chết nhưng sống "
           "| Luật chết tĩnh |", "|---|---|---|---|---|---|---|---|"]
     for v in ev["variants"]:
@@ -285,7 +318,9 @@ def write(results: Path, doc: Path, figures: Path) -> None:
         notes = {STALE_PROCTITLE: "kernel ghi PROCTITLE đã lưu trong audit context trước execve, khi tiến trình "
                                   "đổi login uid (audit-kernel issue #170)",
                  TP_HOOK_SKIPPED: "chương trình BPF trên tracepoint syscall không chạy trên CPU của nhân chứng, "
-                                  "nên không có bản ghi argv (mục 6)"}
+                                  "nên không có bản ghi argv (mục 6)",
+                 PROCFS_IN_TIME: "hợp đồng giả định tiến trình đã thoát trước khi /proc được đọc; thực tế user "
+                                 "space đọc kịp (xem bảng thời gian đọc /proc ở mục 3)"}
         groups: dict = {}
         for r in disc:
             key = (r["design"], explain(r, wits["by_id"]), r["fired"])

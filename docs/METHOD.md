@@ -79,9 +79,11 @@ bản ghi mang nó không tới), `truncated`, `path_canonicalised`, `task_name_
 
 `contract.apply(sự kiện, thiết kế)` biến sự kiện lý tưởng thành sự kiện mà thiết kế *được kỳ vọng* tạo ra theo hành vi
 đã được tài liệu hoá (bảng ở mục 4, thêm quy ước merged-`/usr`: `/bin`, `/sbin`, `/lib*` → `/usr/...`).
-*Dự đoán* cho một nhân chứng = luật(apply(sự kiện lý tưởng)). *Chết tĩnh* = tổng hợp nhân chứng với điều kiện bổ sung
-"sự kiện còn khớp sau apply" thất bại (tối đa 64 hội DNF mỗi luật). Linter còn báo lỗi nội dung luật không phụ thuộc
-cảm biến (ví dụ dấu `\` kiểu Windows trong trường đường dẫn).
+*Dự đoán* cho một nhân chứng = luật(apply(sự kiện lý tưởng)); với thiết kế đọc `/proc`, biến thể tiến trình ngắn dùng
+trường hợp xấu nhất (tiến trình đã thoát khi `/proc` được đọc). *Chết tĩnh* = tổng hợp nhân chứng với điều kiện bổ sung
+"sự kiện còn khớp sau apply" thất bại ngay cả trong trường hợp tốt nhất của thiết kế (tối đa 64 hội DNF mỗi luật), tức
+luật không bao giờ kích hoạt được qua thiết kế đó. Linter còn báo lỗi nội dung luật không phụ thuộc cảm biến (ví dụ dấu
+`\` kiểu Windows trong trường đường dẫn).
 
 ## 7. Mối đe doạ tính hợp lệ
 

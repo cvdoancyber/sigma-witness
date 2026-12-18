@@ -112,7 +112,8 @@ def evaluate(rules, witnesses: list[Witness], campaign_dir: str | Path) -> dict:
             }
         out["variants"][variant] = {"summary": summary, "rows": rows,
                                     "witness_failures": vmeta.get("witness_failures", 0),
-                                    "hooks_by_cpu": hooks_by_cpu(truth, streams["ebpf"])}
+                                    "hooks_by_cpu": hooks_by_cpu(truth, streams["ebpf"]),
+                                    "procfs_race": procfs_race(truth, streams["ebpf"])}
     # argument-capture caps (eBPF kernel argv from the raw hook, so record loss does not mix in)
     short = campaign_dir / "short"
     if (short / "ebpf.jsonl").exists() and meta["variants"].get("short", {}).get("sensors", {}).get("ebpf") == "ok":
@@ -147,13 +148,43 @@ def hooks_by_cpu(truth: list[dict], ebpf: list[dict]) -> dict:
     return dict(sorted(out.items(), key=lambda kv: (kv[0] == "None", kv[0].zfill(4))))
 
 
+def _quantiles(xs: list[float]) -> dict | None:
+    if not xs:
+        return None
+    xs = sorted(xs)
+
+    def q(p: float) -> float:
+        return round(xs[min(len(xs) - 1, int(p * len(xs)))], 1)
+    return {"n": len(xs), "p50": q(0.5), "p90": q(0.9), "max": round(xs[-1], 1)}
+
+
+def procfs_race(truth: list[dict], ebpf: list[dict]) -> dict:
+    """Did user space read /proc of each witness before it exited? Latency = snapshot time - exec time (us)."""
+    snap = {r["pid"]: r for r in ebpf if r["type"] == "exec" and r.get("procfs")}
+    won, lost = [], []
+    for t in truth:
+        r = snap.get(t["child_pid"])
+        if r is None:
+            continue
+        lat = (r["procfs"]["t"] - r["ts"]) * 1e6
+        (won if r["procfs"].get("exe") else lost).append(lat)
+    if not won and not lost:
+        return {}
+    return {"read": len(won), "missed": len(lost), "latency_us_read": _quantiles(won),
+            "latency_us_missed": _quantiles(lost)}
+
+
 def static_analysis(rules, witnesses: list[Witness]) -> dict:
-    """Rule-level static verdicts per design (contract-aware synthesis) and rule defects."""
+    """Rule-level static verdicts per design (contract-aware synthesis) and rule defects.
+
+    "Statically dead" means dead even in the design's best case (for /proc readers: the process is still
+    alive when it is read), i.e. the rule can never fire through that design.
+    """
     res = {"designs": {}, "defects": {}}
     for design in DESIGNS:
         dead = []
         for r in rules:
-            w, _why = synthesize(r, accept=lambda ev, r=r, d=design: rule_matches(r, contract.apply(ev, d, True)),
+            w, _why = synthesize(r, accept=lambda ev, r=r, d=design: rule_matches(r, contract.apply(ev, d, False)),
                                  max_conjunctions=STATIC_BUDGET, dirs=IMAGE_DIRS[:1])
             if w is None:
                 dead.append(r.rule_id)

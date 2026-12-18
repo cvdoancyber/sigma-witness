@@ -54,6 +54,18 @@ _Số liệu chiến dịch trên kernel (chạy trong GitHub Actions) sẽ đư
 [`docs/RESULTS.md`](docs/RESULTS.md)._
 <!-- RESULTS-TABLE:END -->
 
+### Hai hành vi kernel làm luật chết âm thầm
+
+1. **PROCTITLE cũ sau khi đổi login uid.** Tiến trình ghi `/proc/self/loginuid` (như `pam_loginuid` khi đăng nhập SSH)
+   rồi `execve`: bản ghi PROCTITLE vẫn chứa dòng lệnh của tiến trình *cũ*, nên luật dựa trên PROCTITLE không kích hoạt
+   dù EXECVE đúng (linux-audit/audit-kernel issue #170).
+2. **Chương trình BPF trên tracepoint `syscalls:sys_enter_execve` không chạy.** Trên runner dùng kernel
+   7.0.0-1020-azure (Ubuntu 26.04, CI ngày 18/12/2026), chương trình này chạy 0 lần trong khi `sched_process_exec` ghi
+   nhận lệnh `exec` của phép thử – phù hợp với lỗi backport `be94a3a77e7e` trong `perf_syscall_enter()` đã được báo cáo
+   cho kernel 7.0/7.1: chương trình chỉ chạy trên CPU có perf event (CPU 0). Trên 7.0.0-1024-azure hiện tượng không
+   còn. Vì vậy `execwit` ghi argv ở cả hai hook và ghim nhân chứng lần lượt vào từng CPU: nếu lỗi tái xuất hiện, chiến
+   dịch đo được ngay những luật bị mất (`docs/RESULTS.md`, mục 6).
+
 ## An toàn
 
 Nhân chứng **không thực hiện hành vi** mà dòng lệnh mô tả: ảnh tiến trình là một chương trình C rỗng
@@ -77,7 +89,8 @@ sudo "$(command -v python3)" -m sigmawitness campaign --out results/campaign --r
 make reproduce                      # tính lại mọi con số, hình và docs/RESULTS.md từ dữ liệu đã commit
 ```
 
-CI chạy lại toàn bộ chiến dịch trên kernel của GitHub runner ở mỗi lần push (job `campaign`).
+CI chạy lại toàn bộ chiến dịch trên kernel của GitHub runner ở mỗi lần push (job `campaign`); tải artifact
+`campaign` của một lần chạy rồi `make import-campaign ZIP=campaign.zip` để dùng số liệu đó.
 
 ## Cấu trúc
 

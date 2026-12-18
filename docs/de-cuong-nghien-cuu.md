@@ -111,7 +111,10 @@ Linux công khai trên các thiết kế cảm biến phổ biến.
 3. **Linter hợp đồng trường** có độ tin cậy được kiểm chứng bằng phép đo kernel, dùng ngay được để trả lời "luật nào sẽ
    chết với cảm biến của tôi?" trước khi triển khai.
 4. **Bằng chứng tái lập** cho hành vi kernel ít được biết làm hỏng luật: PROCTITLE cũ sau khi tiến trình đổi login uid
-   (đã được báo cáo cho dự án audit-kernel [12]), được phương pháp tự động phát hiện.
+   (đã được báo cáo cho dự án audit-kernel [12]), được phương pháp tự động phát hiện; và chương trình BPF gắn vào
+   tracepoint `syscalls:sys_enter_execve` không chạy trên runner dùng kernel Ubuntu 7.0.0-1020-azure, phù hợp với lỗi
+   backport trong `perf_syscall_enter()` đã được báo cáo [22] – một ví dụ cảm biến mù âm thầm sau cập nhật kernel. Cảm
+   biến của đề tài vì thế ghi argv ở cả hai hook và ghim nhân chứng theo CPU để đo được ngay hệ quả lên từng luật.
 
 ## 11. Hạn chế, mối đe doạ tính hợp lệ và hướng phát triển
 
@@ -158,3 +161,5 @@ Linux công khai trên các thiết kế cảm biến phổ biến.
 20. *From Threat Intelligence to Detection: Knowledge-driven Enrichment and Template-based Rule Grounding for Automated
     Sigma Rule Generation* (AUTOSIGMA). arXiv:2608.19011, 2026.
 21. *Sigma-Hunter: A Domain-Specific Language Model for Threat Hunting and Detection Engineering*. arXiv:2610.09007, 2026.
+22. P. Jung. *[PATCH 7.1.y] Revert "tracing: perf: Fix stale head for perf syscall tracing"* (16/08/2026) và thảo luận
+    với S. Rostedt, S. Levin, A. Crequy (báo cáo ảnh hưởng tới kernel Ubuntu 7.0), linux-kernel/stable.

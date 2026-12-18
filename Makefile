@@ -1,7 +1,7 @@
 PY ?= python3
 SUDO ?= sudo
 
-.PHONY: all build fetch-sigma synth campaign evaluate report reproduce test lint clean
+.PHONY: all build fetch-sigma synth campaign import-campaign evaluate report reproduce test lint clean
 
 all: build
 
@@ -18,6 +18,11 @@ synth: fetch-sigma
 # needs root: executes every witness under the audit and eBPF sensors
 campaign: build synth
 	$(SUDO) $$(command -v $(PY)) -m sigmawitness campaign --witnesses results/witnesses.json --out results/campaign --require-sensors
+
+# use a campaign measured by CI instead: make import-campaign ZIP=campaign.zip (artifact of the "campaign" job)
+import-campaign:
+	$(PY) scripts/import_campaign.py $(ZIP) results/campaign
+	$(MAKE) evaluate report
 
 evaluate: fetch-sigma
 	$(PY) -m sigmawitness evaluate --sigma .cache/sigma --campaign results/campaign --out results
