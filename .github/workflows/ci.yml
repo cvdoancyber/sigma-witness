@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: sh scripts/fetch_sigma.sh .cache/sigma
+      - run: ruff check src tests
+      - run: python -m pytest -q
+      - name: Witness synthesis is reproducible
+        run: |
+          python -m sigmawitness synth --sigma .cache/sigma --out /tmp/w/witnesses.json
+          cmp /tmp/w/witnesses.json results/witnesses.json
+          cmp /tmp/w/rules.json results/rules.json
+      - name: Re-derive the results from the committed campaign data
+        run: |
+          python -m sigmawitness evaluate --sigma .cache/sigma --campaign results/campaign --out /tmp/res
+          cp results/witnesses.json results/rules.json /tmp/res/
+          python -m sigmawitness report --results /tmp/res --figures /tmp/fig --doc /tmp/RESULTS.md
+
+  campaign:
+    # Executes every witness on the runner's kernel under the audit and eBPF sensors.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y clang libbpf-dev
+      - run: make build
+      - run: pip install -e ".[dev]"
+      - run: sh scripts/fetch_sigma.sh .cache/sigma
+      - name: Kernel tests (root)
+        run: sudo SWIT_REQUIRE_BPF=1 "$(which python)" -m pytest -q -p no:cacheprovider tests/test_kernel.py
+      - name: Witness campaign (root)
+        run: |
+          sudo systemctl stop auditd 2>/dev/null || true
+          sudo "$(which python)" -m sigmawitness campaign --witnesses results/witnesses.json \
+               --out /tmp/swit/campaign --require-sensors
+          sudo rm -rf /tmp/swit/campaign/raw
+          sudo chown -R "$(id -u):$(id -g)" /tmp/swit
+      - name: Evaluate
+        run: |
+          python -m sigmawitness evaluate --sigma .cache/sigma --campaign /tmp/swit/campaign --out /tmp/swit/results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campaign
+          path: /tmp/swit

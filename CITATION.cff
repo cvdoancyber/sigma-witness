@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "sigma-witness: end-to-end validation of Linux Sigma detections with inert witness executions"
+authors:
+  - alias: cvdoancyber
+version: 0.1.0
+date-released: 2026-12-18
+license: MIT
+repository-code: "https://github.com/cvdoancyber/sigma-witness"
+keywords:
+  - SOC
+  - SIEM
+  - Sigma
+  - detection engineering
+  - eBPF
+  - Linux audit
+  - telemetry fidelity

@@ -1,0 +1,16 @@
+sigma-witness
+Copyright (c) 2026 cvdoancyber - MIT License (see LICENSE)
+
+The BPF program sensors/linux-ebpf/execwit.bpf.c is licensed GPL-2.0 (SPDX
+header in the file), as required for programs that use GPL-only BPF helpers.
+It is compiled against the system libbpf headers; no libbpf code is vendored
+and the loader (src/sigmawitness/sensors/bpfload.py) does not use libbpf.
+
+Detection rules: SigmaHQ (https://github.com/SigmaHQ/sigma), Detection Rule
+License (DRL) 1.1. The rules are NOT redistributed here; scripts/fetch_sigma.sh
+downloads them at the commit pinned in data/sigma.lock. results/rules.json
+keeps only rule metadata (id, title, level, tags, path) for the reports.
+
+results/campaign/ was recorded by this project's CI on a GitHub-hosted runner:
+only the records of witness processes (launchers and witnesses) are kept; the
+command line of the campaign driver (the launchers' own parent) is removed.

@@ -1,0 +1,3741 @@
+{
+ "sigma_commit": "9860d0e7c7dff5cb1bc465b3fb4f0c9a781a1072",
+ "rules": 145,
+ "skipped": {},
+ "synthesised": 145,
+ "failed": {},
+ "witnesses": [
+  {
+   "rule_id": "bb382fd5-b454-47ea-a264-1828e4c766d6",
+   "image": "/usr/local/bin/apt",
+   "argv": [
+    "apt",
+    "APT::Update::Pre-Invoke::="
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/apt",
+    "CommandLine": "apt APT::Update::Pre-Invoke::=",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "d2d642d7-b393-43fe-bae4-e81ed5915c4b",
+   "image": "/usr/local/bin/at",
+   "argv": [
+    "at"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/at",
+    "CommandLine": "at",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "bed26dea-4525-47f4-b24a-76e30e44ffb0",
+   "image": "/usr/local/bin/auditctl",
+   "argv": [
+    "auditctl",
+    "-D"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/auditctl",
+    "CommandLine": "auditctl -D",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "36388120-b3f1-4ce9-b50b-280d9a7f4c04",
+   "image": "/usr/local/bin/systemctl",
+   "argv": [
+    "systemctl",
+    "stop",
+    "kesl"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/systemctl",
+    "CommandLine": "systemctl stop kesl",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "8c1a5675-cb85-452f-a298-b01b22a51856",
+   "image": "/usr/local/bin/awk",
+   "argv": [
+    "awk",
+    "BEGIN",
+    "{system",
+    "/bin/bash"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/awk",
+    "CommandLine": "awk BEGIN {system /bin/bash",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "e2072cab-8c9a-459b-b63c-40ae79e27031",
+   "image": "/usr/local/bin/base64",
+   "argv": [
+    "base64",
+    "-d"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/base64",
+    "CommandLine": "base64 -d",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "ba592c6d-6888-43c3-b8c6-689b8fe47337",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "base64",
+    "|",
+    "\"/bin/bash"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool base64 | \"/bin/bash",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "fe2f9663-41cb-47e2-b954-8a228f3b9dff",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "IyEvYmluL2Jhc2"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool IyEvYmluL2Jhc2",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "6104e693-a7d6-4891-86cb-49a258523559",
+   "image": "/usr/local/bin/bash",
+   "argv": [
+    "bash",
+    "-i",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/bash",
+    "CommandLine": "bash -i x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "7692f583-bd30-4008-8615-75dab3f08a99",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "echo",
+    "1",
+    ">",
+    "/sys/kernel/debug/tracing/events/kprobes/",
+    "/myprobe/enable"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool echo 1 > /sys/kernel/debug/tracing/events/kprobes/ /myprobe/enable",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "f8341cb2-ee25-43fa-a975-d8a5a9714b39",
+   "image": "/usr/local/bin/bpftrace",
+   "argv": [
+    "bpftrace",
+    "--unsafe"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/bpftrace",
+    "CommandLine": "bpftrace --unsafe",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "3a716279-c18c-4488-83be-f9ececbfb9fc",
+   "image": "/usr/local/bin/setcap",
+   "argv": [
+    "setcap",
+    "cap_setgid"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/setcap",
+    "CommandLine": "setcap cap_setgid",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "ed447910-bc30-4575-a598-3a2e49516a7a",
+   "image": "/usr/local/bin/setcap",
+   "argv": [
+    "setcap",
+    "cap_setuid"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/setcap",
+    "CommandLine": "setcap cap_setuid",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "d8d97d51-122d-4cdd-9e2f-01b4b4933530",
+   "image": "/usr/local/bin/getcap",
+   "argv": [
+    "getcap",
+    "-r",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/getcap",
+    "CommandLine": "getcap -r x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "db1ac3be-f606-4e3a-89e0-9607cbe6b98a",
+   "image": "/usr/local/bin/capsh",
+   "argv": [
+    "capsh",
+    "--"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/capsh",
+    "CommandLine": "capsh --",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "904f6442-3b57-4b3f-987c-1559f58ce8d8",
+   "image": "/usr/local/bin/ash",
+   "argv": [
+    "ash"
+   ],
+   "parent_image": "/usr/local/bin/python",
+   "parent_argv": [
+    "python",
+    "celery"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/ash",
+    "CommandLine": "ash",
+    "ParentImage": "/usr/local/bin/python",
+    "ParentCommandLine": "python celery",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "34979410-e4b5-4e5d-8cfb-389fdff05c12",
+   "image": "/usr/local/bin/chattr",
+   "argv": [
+    "chattr",
+    "-i",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/chattr",
+    "CommandLine": "chattr -i x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "6419afd1-3742-47a5-a7e6-b50386cd15f8",
+   "image": "/usr/local/bin/chmod",
+   "argv": [
+    "chmod",
+    "/tmp/"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/chmod",
+    "CommandLine": "chmod /tmp/",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "f2bed782-994e-4f40-9cd5-518198cb3fba",
+   "image": "/usr/local/bin/sudo",
+   "argv": [
+    "sudo",
+    "--chroot",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/sudo",
+    "CommandLine": "sudo --chroot x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "80915f59-9b56-4616-9de0-fd0dea6c12fe",
+   "image": "/usr/local/bin/rm",
+   "argv": [
+    "rm",
+    "/var/log"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/rm",
+    "CommandLine": "rm /var/log",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "3fcc9b35-39e4-44c0-a2ad-9e82b6902b31",
+   "image": "/usr/local/bin/rm",
+   "argv": [
+    "rm",
+    "/var/log/syslog",
+    "-r",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/rm",
+    "CommandLine": "rm /var/log/syslog -r x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "ec127035-a636-4b9a-8555-0efd4e59f316",
+   "image": "/usr/local/bin/xclip",
+   "argv": [
+    "xclip",
+    "-sel",
+    "clip",
+    "-o"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/xclip",
+    "CommandLine": "xclip -sel clip -o",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "fa4aaed5-4fe0-498d-bbc0-08e3346387ba",
+   "image": "/usr/local/bin/cp",
+   "argv": [
+    "cp",
+    "/tmp/",
+    "passwd"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/cp",
+    "CommandLine": "cp /tmp/ passwd",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "403ed92c-b7ec-4edd-9947-5b535ee12d46",
+   "image": "/usr/local/bin/crontab",
+   "argv": [
+    "crontab",
+    "-l"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/crontab",
+    "CommandLine": "crontab -l",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "c2e234de-03a3-41e1-b39a-1e56dc17ba67",
+   "image": "/usr/local/bin/crontab",
+   "argv": [
+    "crontab",
+    "-r"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/crontab",
+    "CommandLine": "crontab -r",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "9069ea3c-b213-4c52-be13-86506a227ab1",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "--cpu-priority="
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool --cpu-priority=",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "ea34fb97-e2c4-4afb-810f-785e4459b194",
+   "image": "/usr/local/bin/curl",
+   "argv": [
+    "curl"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/curl",
+    "CommandLine": "curl",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "a2d9e2f3-0f43-4c7a-bcd9-9acfc0d723aa",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "/curl",
+    "/tmp/",
+    "sh",
+    "-c"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool /curl /tmp/ sh -c",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "2953194b-e33c-4859-b9e8-05948c167447",
+   "image": "/bin/dd",
+   "argv": [
+    "dd",
+    "of=",
+    "if=/dev/zero"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/bin/dd",
+    "CommandLine": "dd of= if=/dev/zero",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "4cad6c64-d6df-42d6-8dae-eb78defdc415",
+   "image": "/usr/local/bin/dd",
+   "argv": [
+    "dd",
+    "of=",
+    "/proc/",
+    "/mem"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/dd",
+    "CommandLine": "dd of= /proc/ /mem",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "84c9e83c-599a-458a-a0cb-0ecce44e807a",
+   "image": "/usr/local/bin/ufw-init",
+   "argv": [
+    "ufw-init",
+    "force-stop"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/ufw-init",
+    "CommandLine": "ufw-init force-stop",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "067d8238-7127-451c-a9ec-fa78045b618b",
+   "image": "/usr/local/bin/doas",
+   "argv": [
+    "doas"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/doas",
+    "CommandLine": "doas",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "bed978f8-7f3a-432b-82c5-9286a9b3031a",
+   "image": "/usr/local/bin/env",
+   "argv": [
+    "env",
+    "/bin/bash"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/env",
+    "CommandLine": "env /bin/bash",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "33e814e0-1f00-4e43-9c34-31fb7ae2b174",
+   "image": "/usr/local/bin/esxcli",
+   "argv": [
+    "esxcli",
+    "network",
+    "get"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/esxcli",
+    "CommandLine": "esxcli network get",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "9691f58d-92c1-4416-8bf3-2edd753ec9cf",
+   "image": "/usr/local/bin/esxcli",
+   "argv": [
+    "esxcli",
+    "system",
+    "permission",
+    "set",
+    "Admin"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/esxcli",
+    "CommandLine": "esxcli system permission set Admin",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "f41dada5-3f56-4232-8503-3fb7f9cf2d60",
+   "image": "/usr/local/bin/esxcli",
+   "argv": [
+    "esxcli",
+    "storage",
+    "get"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/esxcli",
+    "CommandLine": "esxcli storage get",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "38eb1dbb-011f-40b1-a126-cf03a0210563",
+   "image": "/usr/local/bin/esxcli",
+   "argv": [
+    "esxcli",
+    "system",
+    "syslog",
+    "config",
+    "set"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/esxcli",
+    "CommandLine": "esxcli system syslog config set",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "e80273e1-9faf-40bc-bd85-dbaff104c4e9",
+   "image": "/usr/local/bin/esxcli",
+   "argv": [
+    "esxcli",
+    "system",
+    "get"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/esxcli",
+    "CommandLine": "esxcli system get",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "b28e4eb3-8bbc-4f0c-819f-edfe8e2f25db",
+   "image": "/usr/local/bin/esxcli",
+   "argv": [
+    "esxcli",
+    "system",
+    "account",
+    "add",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/esxcli",
+    "CommandLine": "esxcli system account add x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "5f1573a7-363b-4114-9208-ad7a61de46eb",
+   "image": "/usr/local/bin/esxcli",
+   "argv": [
+    "esxcli",
+    "vm",
+    "process",
+    "list"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/esxcli",
+    "CommandLine": "esxcli vm process list",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "2992ac4d-31e9-4325-99f2-b18a73221bb2",
+   "image": "/usr/local/bin/esxcli",
+   "argv": [
+    "esxcli",
+    "vm",
+    "process",
+    "kill"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/esxcli",
+    "CommandLine": "esxcli vm process kill",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "d54c2f06-aca9-4e2b-81c9-5317858f4b79",
+   "image": "/usr/local/bin/esxcli",
+   "argv": [
+    "esxcli",
+    "vsan",
+    "get"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/esxcli",
+    "CommandLine": "esxcli vsan get",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "d3feb4ee-ff1d-4d3d-bd10-5b28a238cc72",
+   "image": "/usr/local/bin/file",
+   "argv": [
+    "file",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/file",
+    "CommandLine": "file aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "30aed7b6-d2c1-4eaf-9382-b6bc43e50c57",
+   "image": "/usr/local/bin/rm",
+   "argv": [
+    "rm"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/rm",
+    "CommandLine": "rm",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "6adfbf8f-52be-4444-9bac-81b539624146",
+   "image": "/usr/local/bin/find",
+   "argv": [
+    "find",
+    ".",
+    "-exec",
+    "/bin/bash"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/find",
+    "CommandLine": "find . -exec /bin/bash",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "4b09c71e-4269-4111-9cdd-107d8867f0cc",
+   "image": "/usr/local/bin/flock",
+   "argv": [
+    "flock",
+    "-u",
+    "/bin/bash"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/flock",
+    "CommandLine": "flock -u /bin/bash",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "9b5de532-a757-4d70-946c-1f3e44f48b4d",
+   "image": "/usr/local/bin/c89",
+   "argv": [
+    "c89",
+    "-wrapper",
+    "/bin/bash,-s"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/c89",
+    "CommandLine": "c89 -wrapper /bin/bash,-s",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "47b3bbd4-1bf7-48cc-84ab-995362aaa75a",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "bash",
+    "0<&1"
+   ],
+   "parent_image": "/usr/local/bin/git",
+   "parent_argv": [
+    "git",
+    "-p",
+    "help"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool bash 0<&1",
+    "ParentImage": "/usr/local/bin/git",
+    "ParentCommandLine": "git -p help",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "d27ab432-2199-483f-a297-03633c05bae6",
+   "image": "/usr/local/bin/grep",
+   "argv": [
+    "grep",
+    "aarch64"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/grep",
+    "CommandLine": "grep aarch64",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "8a46f16c-8c4c-82d1-b121-0fdd3ba70a84",
+   "image": "/usr/local/bin/groupdel",
+   "argv": [
+    "groupdel"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/groupdel",
+    "CommandLine": "groupdel",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "78a80655-a51e-4669-bc6b-e9d206a462ee",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "/update-ca-certificates"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool /update-ca-certificates",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "700fb7e8-2981-401c-8430-be58e189e741",
+   "image": "/usr/local/bin/apt",
+   "argv": [
+    "apt",
+    "install",
+    "nmap"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/apt",
+    "CommandLine": "apt install nmap",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "3be619f4-d9ec-4ea8-a173-18fdd01996ab",
+   "image": "/usr/local/bin/iptables",
+   "argv": [
+    "iptables",
+    "-F",
+    "ufw-logging-deny"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/iptables",
+    "CommandLine": "iptables -F ufw-logging-deny",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "b45e3d6f-42c6-47d8-a478-df6bd6cf534c",
+   "image": "/usr/local/bin/lastlog",
+   "argv": [
+    "lastlog"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/lastlog",
+    "CommandLine": "lastlog",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "676381a6-15ca-4d73-a9c8-6a22e970b90d",
+   "image": "/usr/local/bin/groups",
+   "argv": [
+    "groups"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/groups",
+    "CommandLine": "groups",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "e34cfa0c-0a50-4210-9cb3-5632d08eb041",
+   "image": "/usr/local/bin/grep",
+   "argv": [
+    "grep",
+    "apached"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/grep",
+    "CommandLine": "grep apached",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "9d779ce8-5256-4b13-8b6f-b91c602b43f4",
+   "image": "/usr/local/bin/mkfifo",
+   "argv": [
+    "mkfifo"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/mkfifo",
+    "CommandLine": "mkfifo",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "999c3b12-0a8c-40b6-8e13-dd7d62b75c7a",
+   "image": "/usr/local/bin/mkfifo",
+   "argv": [
+    "mkfifo",
+    "/tmp/"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/mkfifo",
+    "CommandLine": "mkfifo /tmp/",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "ec52985a-d024-41e3-8ff6-14169039a0b3",
+   "image": "/usr/local/bin/mount",
+   "argv": [
+    "mount",
+    "hidepid=2",
+    "-o",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/mount",
+    "CommandLine": "mount hidepid=2 -o x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "7f734ed0-4f47-46c0-837f-6ee62505abd9",
+   "image": "/usr/local/bin/nc.openbsd",
+   "argv": [
+    "nc.openbsd",
+    "-c",
+    "ash"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/nc.openbsd",
+    "CommandLine": "nc.openbsd -c ash",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "093d68c7-762a-42f4-9f46-95e79142571a",
+   "image": "/usr/local/bin/nice",
+   "argv": [
+    "nice",
+    "/bin/bash"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/nice",
+    "CommandLine": "nice /bin/bash",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "e4ffe466-6ff8-48d4-94bd-e32d1a6061e2",
+   "image": "/usr/local/bin/nohup",
+   "argv": [
+    "nohup"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/nohup",
+    "CommandLine": "nohup",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "457df417-8b9d-4912-85f3-9dbda39c3645",
+   "image": "/usr/local/bin/nohup",
+   "argv": [
+    "nohup",
+    "/tmp/"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/nohup",
+    "CommandLine": "nohup /tmp/",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "6eea1bf6-f8d2-488a-a742-e6ef6c1b67db",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "/etc/opt/microsoft/scx/conf/tmpdir/scx"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/var/opt/microsoft/scx/tmp",
+   "uid": 0,
+   "loginuid": 0,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool /etc/opt/microsoft/scx/conf/tmpdir/scx",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/var/opt/microsoft/scx/tmp",
+    "User": "root",
+    "LogonId": "0"
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "21541900-27a9-4454-9c4c-3f0a4240344a",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "/bin/sh"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/var/opt/microsoft/scx/tmp",
+   "uid": 0,
+   "loginuid": 0,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool /bin/sh",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/var/opt/microsoft/scx/tmp",
+    "User": "root",
+    "LogonId": "0"
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "259df6bc-003f-4306-9f54-4ff1a08fa38e",
+   "image": "/usr/local/bin/perl",
+   "argv": [
+    "perl",
+    "-e",
+    "fdopen(",
+    "::Socket::INET"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/perl",
+    "CommandLine": "perl -e fdopen( ::Socket::INET",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "c6714a24-d7d5-4283-a36b-3ffd091d5f7e",
+   "image": "/usr/local/bin/php",
+   "argv": [
+    "php",
+    "-r",
+    "fsockopen",
+    "ash"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/php",
+    "CommandLine": "php -r fsockopen ash",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "97de11cd-4b67-4abf-9a8b-1020e670aa9e",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "-W",
+    "00",
+    "00",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool -W 00 00 x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "72f4ab3f-787d-495d-a55d-68c2ff46cf4c",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "http_proxy="
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool http_proxy=",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "d7a650c4-226c-451e-948f-cc490db506aa",
+   "image": "/usr/local/bin/trufflehog",
+   "argv": [
+    "trufflehog"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/trufflehog",
+    "CommandLine": "trufflehog",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "55e862a8-dd9c-4651-807a-f21fcad56716",
+   "image": "/usr/local/bin/python",
+   "argv": [
+    "python",
+    "import",
+    "base64",
+    "-c",
+    ".decode"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/python",
+    "CommandLine": "python import base64 -c .decode",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "3f0f5957-04f8-4792-ad89-192b0303bde6",
+   "image": "/usr/local/bin/python",
+   "argv": [
+    "python",
+    "http.server"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/python",
+    "CommandLine": "python http.server",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "c4042d54-110d-45dd-a0e1-05c47822c937",
+   "image": "/usr/local/bin/python",
+   "argv": [
+    "python",
+    "import",
+    "pty",
+    "spawn"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/python",
+    "CommandLine": "python import pty spawn",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "32e62bc7-3de0-4bb1-90af-532978fe42c0",
+   "image": "/usr/local/bin/python",
+   "argv": [
+    "python",
+    "-c",
+    "import",
+    "pty",
+    "socket",
+    "spawn",
+    ".connect"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/python",
+    "CommandLine": "python -c import pty socket spawn .connect",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "2d2f44ff-4611-4778-a8fc-323a0e9850cc",
+   "image": "/usr/local/bin/python",
+   "argv": [
+    "python",
+    "-c",
+    "os.system(",
+    "/bin/bash"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/python",
+    "CommandLine": "python -c os.system( /bin/bash",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "1f6b8cd4-3e60-47cc-b282-5aa1cbc9182d",
+   "image": "/usr/local/bin/TeamViewer_Desktop",
+   "argv": [
+    "TeamViewer_Desktop",
+    "/TeamViewer_Desktop",
+    "--IPCport",
+    "5939",
+    "--Module",
+    "1"
+   ],
+   "parent_image": "/usr/local/bin/TeamViewer_Service",
+   "parent_argv": [
+    "TeamViewer_Service"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/TeamViewer_Desktop",
+    "CommandLine": "TeamViewer_Desktop /TeamViewer_Desktop --IPCport 5939 --Module 1",
+    "ParentImage": "/usr/local/bin/TeamViewer_Service",
+    "ParentCommandLine": "TeamViewer_Service",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "11063ec2-de63-4153-935e-b1a8b9e616f1",
+   "image": "/usr/local/bin/arp",
+   "argv": [
+    "arp",
+    "-a"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/arp",
+    "CommandLine": "arp -a",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "95d61234-7f56-465c-6f2d-b562c6fedbc4",
+   "image": "/usr/local/bin/yum",
+   "argv": [
+    "yum",
+    "erase"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/yum",
+    "CommandLine": "yum erase",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "e2326866-609f-4015-aea9-7ec634e8aa04",
+   "image": "/usr/local/bin/rsync",
+   "argv": [
+    "rsync",
+    "-e",
+    "/ash",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/rsync",
+    "CommandLine": "rsync -e /ash x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "297241f3-8108-4b3a-8c15-2dda9f844594",
+   "image": "/usr/local/bin/ash",
+   "argv": [
+    "ash"
+   ],
+   "parent_image": "/usr/local/bin/rsync",
+   "parent_argv": [
+    "rsync"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/ash",
+    "CommandLine": "ash",
+    "ParentImage": "/usr/local/bin/rsync",
+    "ParentCommandLine": "rsync",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "b8bdac18-c06e-4016-ac30-221553e74f59",
+   "image": "/usr/local/bin/ruby",
+   "argv": [
+    "ruby",
+    "-e",
+    "rsocket",
+    "TCPSocket",
+    "ash"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/ruby",
+    "CommandLine": "ruby -e rsocket TCPSocket ash",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "6b14bac8-3e3a-4324-8109-42f0546a347f",
+   "image": "/usr/local/bin/crontab",
+   "argv": [
+    "crontab",
+    "/tmp/"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/crontab",
+    "CommandLine": "crontab /tmp/",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "c9d8b7fd-78e4-44fe-88f6-599135d46d60",
+   "image": "/usr/local/bin/grep",
+   "argv": [
+    "grep",
+    "nessusd"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/grep",
+    "CommandLine": "grep nessusd",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "e3a8a052-111f-4606-9aee-f28ebeb76776",
+   "image": "/usr/local/bin/service",
+   "argv": [
+    "service",
+    "iptables",
+    "stop"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/service",
+    "CommandLine": "service iptables stop",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "de25eeb8-3655-4643-ac3a-b662d3f26b6b",
+   "image": "/usr/local/bin/service",
+   "argv": [
+    "service",
+    "stop",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/service",
+    "CommandLine": "service stop x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "c21c4eaa-ba2e-419a-92b2-8371703cbe21",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "chown",
+    "root",
+    "chmod",
+    "u+s"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool chown root chmod u+s",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "8737b7f6-8df3-4bb7-b1da-06019b99b687",
+   "image": "/usr/local/bin/ssh",
+   "argv": [
+    "ssh",
+    "ProxyCommand=;",
+    "/bin/bash"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/ssh",
+    "CommandLine": "ssh ProxyCommand=; /bin/bash",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "f9b3edc5-3322-4fc7-8aa3-245d646cc4b7",
+   "image": "/usr/local/bin/amazon-ssm-agent",
+   "argv": [
+    "amazon-ssm-agent",
+    "-register",
+    "-code",
+    "-id",
+    "-region",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/amazon-ssm-agent",
+    "CommandLine": "amazon-ssm-agent -register -code -id -region x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "746c86fb-ccda-4816-8997-01386263acc4",
+   "image": "/usr/local/bin/awk",
+   "argv": [
+    "awk",
+    "/proc/2/"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/awk",
+    "CommandLine": "awk /proc/2/",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "00b90cc1-17ec-402c-96ad-3a8117d7a582",
+   "image": "/usr/local/bin/curl",
+   "argv": [
+    "curl",
+    "--form"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/curl",
+    "CommandLine": "curl --form",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "b86d356d-6093-443d-971c-9b07db583c68",
+   "image": "/usr/local/bin/curl",
+   "argv": [
+    "curl",
+    "-A",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/curl",
+    "CommandLine": "curl -A x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "11701de9-d5a5-44aa-8238-84252f131895",
+   "image": "/usr/local/bin/cat",
+   "argv": [
+    "cat",
+    ".dockerenv"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/cat",
+    "CommandLine": "cat .dockerenv",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "5cd16c8f-44a6-4654-81e7-a84d6db507d4",
+   "image": "/dev/shm/wtool",
+   "argv": [
+    "wtool"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/dev/shm/wtool",
+    "CommandLine": "wtool",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "312b42b1-bded-4441-8b58-163a3af58775",
+   "image": "/tmp/wtool",
+   "argv": [
+    "wtool"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/tmp/wtool",
+    "CommandLine": "wtool",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "8344c0e5-5783-47cc-9cf9-a0f7fd03e6cf",
+   "image": "/usr/local/bin/find",
+   "argv": [
+    "find",
+    "-perm",
+    "-4000"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/find",
+    "CommandLine": "find -perm -4000",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "cfec9d29-64ec-4a0f-9ffe-0fdb856d5446",
+   "image": "/usr/local/bin/git",
+   "argv": [
+    "git",
+    "clone",
+    "exploit"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/git",
+    "CommandLine": "git clone exploit",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "1182f3b3-e716-4efa-99ab-d2685d04360f",
+   "image": "/usr/local/bin/rm",
+   "argv": [
+    "rm",
+    "/.bash_history"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/rm",
+    "CommandLine": "rm /.bash_history",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "d7821ff1-4527-4e33-9f84-d0d57fa2fb66",
+   "image": "/usr/local/bin/cat",
+   "argv": [
+    "cat",
+    "/.bash_history"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/cat",
+    "CommandLine": "cat /.bash_history",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "a015e032-146d-4717-8944-7a1884122111",
+   "image": "/usr/local/bin/crackmapexec",
+   "argv": [
+    "crackmapexec"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/crackmapexec",
+    "CommandLine": "crackmapexec",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "43e26eb5-cd58-48d1-8ce9-a273f5d298d8",
+   "image": "/usr/local/bin/ls",
+   "argv": [
+    "ls",
+    "/",
+    "-ai",
+    "-ad"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/ls",
+    "CommandLine": "ls / -ai -ad",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "ea3ecad2-db86-4a89-ad0b-132a10d2db55",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "-c",
+    "import",
+    "x"
+   ],
+   "parent_image": "/usr/local/bin/bash",
+   "parent_argv": [
+    "bash",
+    "-i"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool -c import x",
+    "ParentImage": "/usr/local/bin/bash",
+    "ParentCommandLine": "bash -i",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "d292e0af-9a18-420c-9525-ec0ac3936892",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "/bin/sh"
+   ],
+   "parent_image": "/usr/local/bin/java",
+   "parent_argv": [
+    "java"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool /bin/sh",
+    "ParentImage": "/usr/local/bin/java",
+    "ParentCommandLine": "java",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "3e102cd9-a70d-4a7a-9508-403963092f31",
+   "image": "/usr/local/bin/nc",
+   "argv": [
+    "nc"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/nc",
+    "CommandLine": "nc",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "880973f3-9708-491c-a77b-2a35a1921158",
+   "image": "/bin/bash",
+   "argv": [
+    "/bin/bash",
+    "-c",
+    "|",
+    "\"/bin/bash"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/bin/bash",
+    "CommandLine": "/bin/bash -c | \"/bin/bash",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "0f79c4d2-4e1f-4683-9c36-b5469a665e06",
+   "image": "/usr/local/bin/cat",
+   "argv": [
+    "cat",
+    "/etc/sudoers"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/cat",
+    "CommandLine": "cat /etc/sudoers",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "0cf7a157-8879-41a2-8f55-388dd23746b7",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "-name",
+    ".htpasswd"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool -name .htpasswd",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "f0025a69-e1b7-4dda-a53c-db21fa2d4071",
+   "image": "/usr/local/bin/trufflehog",
+   "argv": [
+    "trufflehog"
+   ],
+   "parent_image": "/usr/local/bin/node",
+   "parent_argv": [
+    "node"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/trufflehog",
+    "CommandLine": "trufflehog",
+    "ParentImage": "/usr/local/bin/node",
+    "ParentCommandLine": "node",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "86157017-c2b1-4d4a-8c33-93b8e67e4af4",
+   "image": "/usr/local/bin/cat",
+   "argv": [
+    "cat",
+    ">",
+    "/bin/login"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/cat",
+    "CommandLine": "cat > /bin/login",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "2fade0b6-7423-4835-9d4f-335b39b83867",
+   "image": "/usr/local/bin/bash",
+   "argv": [
+    "bash"
+   ],
+   "parent_image": "/tmp/wtool",
+   "parent_argv": [
+    "wtool"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/bash",
+    "CommandLine": "bash",
+    "ParentImage": "/tmp/wtool",
+    "ParentCommandLine": "wtool",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "30bcce26-51c5-49f2-99c8-7b59e3af36c7",
+   "image": "/usr/local/bin/bash",
+   "argv": [
+    "bash",
+    "-c",
+    "/tmp/"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/bash",
+    "CommandLine": "bash -c /tmp/",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "42df45e7-e6e9-43b5-8f26-bec5b39cc239",
+   "image": "/usr/local/bin/uname",
+   "argv": [
+    "uname"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/uname",
+    "CommandLine": "uname",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "4c519226-f0cd-4471-bd2f-6fbb2bb68a79",
+   "image": "/usr/local/bin/lsof",
+   "argv": [
+    "lsof"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/lsof",
+    "CommandLine": "lsof",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "e7bd1cfa-b446-4c88-8afb-403bcd79e3fa",
+   "image": "/usr/local/bin/firewall-cmd",
+   "argv": [
+    "firewall-cmd"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/firewall-cmd",
+    "CommandLine": "firewall-cmd",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "c172b7b5-f3a1-4af2-90b7-822c63df86cb",
+   "image": "/usr/local/bin/systemctl",
+   "argv": [
+    "systemctl",
+    "mask",
+    "suspend.target"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/systemctl",
+    "CommandLine": "systemctl mask suspend.target",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "31545105-3444-4584-bebf-c466353230d2",
+   "image": "/usr/local/bin/touch",
+   "argv": [
+    "touch",
+    "-t",
+    ".service"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/touch",
+    "CommandLine": "touch -t .service",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "0326c3c8-7803-4a0f-8c5c-368f747f7c3e",
+   "image": "/usr/local/bin/sudo",
+   "argv": [
+    "sudo",
+    "execve_hijack"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/sudo",
+    "CommandLine": "sudo execve_hijack",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "22236d75-d5a0-4287-bf06-c93b1770860f",
+   "image": "/usr/local/bin/sudo",
+   "argv": [
+    "sudo",
+    "tc",
+    "enp0s3",
+    "qdisc",
+    "x"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/sudo",
+    "CommandLine": "sudo tc enp0s3 qdisc x",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "08f26069-6f80-474b-8d1f-d971c6fedea0",
+   "image": "/usr/local/bin/userdel",
+   "argv": [
+    "userdel"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/userdel",
+    "CommandLine": "userdel",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "6a50f16c-3b7b-42d1-b081-0fdd3ba70a73",
+   "image": "/usr/local/bin/usermod",
+   "argv": [
+    "usermod",
+    "-aG",
+    "root"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/usermod",
+    "CommandLine": "usermod -aG root",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "7ab8f73a-fcff-428b-84aa-6a5ff7877dea",
+   "image": "/usr/local/bin/rvim",
+   "argv": [
+    "rvim",
+    "--cmd",
+    ":!/"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/rvim",
+    "CommandLine": "rvim --cmd :!/",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "818f7b24-0fba-4c49-a073-8b755573b9c7",
+   "image": "/usr/local/bin/whoami",
+   "argv": [
+    "whoami"
+   ],
+   "parent_image": "/usr/local/bin/httpd",
+   "parent_argv": [
+    "httpd"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/whoami",
+    "CommandLine": "whoami",
+    "ParentImage": "/usr/local/bin/httpd",
+    "ParentCommandLine": "httpd",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "cf610c15-ed71-46e1-bdf8-2bd1a99de6c4",
+   "image": "/usr/local/bin/wget",
+   "argv": [
+    "wget",
+    "-O",
+    "/tmp/"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wget",
+    "CommandLine": "wget -O /tmp/",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "4e25af4b-246d-44ea-8563-e42aacab006b",
+   "image": "/usr/local/bin/xterm",
+   "argv": [
+    "xterm",
+    "-display",
+    ":1"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/xterm",
+    "CommandLine": "xterm -display :1",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "64c41342-6b27-523b-5d3f-c265f3efcdb3",
+   "image": "/usr/local/bin/kill",
+   "argv": [
+    "kill"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/kill",
+    "CommandLine": "kill",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "4e2f5868-08d4-413d-899f-dc2f1508627b",
+   "image": "/usr/local/bin/atop",
+   "argv": [
+    "atop"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/atop",
+    "CommandLine": "atop",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "f74107df-b6c6-4e80-bf00-4170b658162b",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "-u#"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool -u#",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "7fb14105-530e-4e2e-8cfb-99f7d8700b66",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "/bin/sh"
+   ],
+   "parent_image": "/opt/atlassian/confluence/java",
+   "parent_argv": [
+    "java"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool /bin/sh",
+    "ParentImage": "/opt/atlassian/confluence/java",
+    "ParentCommandLine": "java",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "c8a5f584-cdc8-42cc-8cce-0398e4265de3",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "id",
+    "-Gn",
+    "`"
+   ],
+   "parent_image": "/usr/local/bin/\\bash",
+   "parent_argv": [
+    "\\bash"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool id -Gn `",
+    "ParentImage": "/usr/local/bin/\\bash",
+    "ParentCommandLine": "\\bash",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "f8987c03-4290-4c96-870f-55e75ee377f4",
+   "image": "/usr/local/bin/bash",
+   "argv": [
+    "bash"
+   ],
+   "parent_image": "/usr/local/bin/java",
+   "parent_argv": [
+    "java",
+    "confluence"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/bash",
+    "CommandLine": "bash",
+    "ParentImage": "/usr/local/bin/java",
+    "ParentCommandLine": "java confluence",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "60911c07-f989-4362-84af-c609828ef829",
+   "image": "/usr/local/bin/openssl",
+   "argv": [
+    "openssl",
+    "s_client",
+    "-quiet",
+    "-connect",
+    ":443",
+    "0.0.0.0"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/openssl",
+    "CommandLine": "openssl s_client -quiet -connect :443 0.0.0.0",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "60d050c4-e253-4d9a-b673-5ac100cfddfb",
+   "image": "/usr/local/bin/wget",
+   "argv": [
+    "wget",
+    "https://temp.sh/",
+    ".rar"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wget",
+    "CommandLine": "wget https://temp.sh/ .rar",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "23835beb-ec38-4e74-a5d4-b99af6684e91",
+   "image": "/usr/local/bin/wget",
+   "argv": [
+    "wget",
+    "https://0.0.0.0",
+    "--no-check-certificate",
+    ".tar"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wget",
+    "CommandLine": "wget https://0.0.0.0 --no-check-certificate .tar",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "f6a711f3-d032-4f9e-890b-bbe776236c84",
+   "image": "/usr/local/bin/BarracudaMailService",
+   "argv": [
+    "BarracudaMailService"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/BarracudaMailService",
+    "CommandLine": "BarracudaMailService",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "9aa27839-e8ba-4d7a-ac1a-746c22c3d1e5",
+   "image": "/usr/local/bin/bash",
+   "argv": [
+    "bash",
+    "-c"
+   ],
+   "parent_image": "/usr/local/bin/sshd",
+   "parent_argv": [
+    "sshd"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/bash",
+    "CommandLine": "bash -c",
+    "ParentImage": "/usr/local/bin/sshd",
+    "ParentCommandLine": "sshd",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "69dea60b-2deb-4c9e-a685-ad542f4367f9",
+   "image": "/usr/local/bin/ash",
+   "argv": [
+    "ash"
+   ],
+   "parent_image": "/usr/local/bin/j2ee/cluster/apps/sap.com/irj/servlet_jsp/irj/work",
+   "parent_argv": [
+    "work"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/ash",
+    "CommandLine": "ash",
+    "ParentImage": "/usr/local/bin/j2ee/cluster/apps/sap.com/irj/servlet_jsp/irj/work",
+    "ParentCommandLine": "work",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "c70834fa-fb9d-4aa0-9e7d-45ceed36f3f7",
+   "image": "/usr/local/bin/busybox",
+   "argv": [
+    "busybox"
+   ],
+   "parent_image": "/usr/local/bin/node",
+   "parent_argv": [
+    "node",
+    "--experimental-https"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/busybox",
+    "CommandLine": "busybox",
+    "ParentImage": "/usr/local/bin/node",
+    "ParentCommandLine": "node --experimental-https",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "33b3cfb1-574e-44b9-b527-fbf9303b9d7b",
+   "image": "/sbin/sysctl",
+   "argv": [
+    "sysctl",
+    "fs.suid_dumpable="
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/sbin/sysctl",
+    "CommandLine": "sysctl fs.suid_dumpable=",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "11bb9b26-4179-4a06-afcb-1ec31fce1627",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "Shai-Hulud"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool Shai-Hulud",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "eb827bbd-670a-4d58-8446-c464d8ac2323",
+   "image": "/usr/local/bin/bun",
+   "argv": [
+    "bun",
+    "bun_environment.js"
+   ],
+   "parent_image": "/usr/local/bin/node",
+   "parent_argv": [
+    "node"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/bun",
+    "CommandLine": "bun bun_environment.js",
+    "ParentImage": "/usr/local/bin/node",
+    "ParentCommandLine": "node",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "514f533b-f56e-421d-80b0-f7706a3e9d23",
+   "image": "/usr/local/bin/node",
+   "argv": [
+    "node",
+    "install",
+    "02-echo@0.0.7"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/node",
+    "CommandLine": "node install 02-echo@0.0.7",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "efd2eb09-b72e-4a61-8dc7-b1382a1e8983",
+   "image": "/usr/local/bin/curl",
+   "argv": [
+    "curl",
+    "curl",
+    "-d",
+    "webhook.site/bb8ca5f6-4175-45d2-b042-fc9ebb8170b7"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/curl",
+    "CommandLine": "curl curl -d webhook.site/bb8ca5f6-4175-45d2-b042-fc9ebb8170b7",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "474b415a-d917-4f3b-8c62-9e1a0d5f7b48",
+   "image": "/usr/local/bin/kmod",
+   "argv": [
+    "kmod",
+    "modprobe",
+    "crypto-authencesn("
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/kmod",
+    "CommandLine": "kmod modprobe crypto-authencesn(",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "0a23a62d-c5b3-468b-a072-25064a9a8c87",
+   "image": "/usr/local/bin/wtool",
+   "argv": [
+    "wtool",
+    "curl",
+    "/tmp/ld.py",
+    "python3",
+    "nohup",
+    "6202033"
+   ],
+   "parent_image": "/usr/local/bin/node",
+   "parent_argv": [
+    "node"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/wtool",
+    "CommandLine": "wtool curl /tmp/ld.py python3 nohup 6202033",
+    "ParentImage": "/usr/local/bin/node",
+    "ParentCommandLine": "node",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "3c6f5e4a-8d0b-6abc-d9e2-4f7a6b8c9d0e",
+   "image": "/usr/local/bin/bun",
+   "argv": [
+    "bun",
+    "bun",
+    "run",
+    "tanstack_runner.js"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/bun",
+    "CommandLine": "bun bun run tanstack_runner.js",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  },
+  {
+   "rule_id": "36603778-030c-43c4-8cbb-cd3c1d1a80c7",
+   "image": "/usr/local/bin/python3",
+   "argv": [
+    "python3",
+    "exec(base64.b64decode('aW1wb3J0",
+    "kI2NF9TQ1JJUFQgPSAiYV"
+   ],
+   "parent_image": "/usr/local/libexec/swit/wlaunch",
+   "parent_argv": [
+    "wlaunch"
+   ],
+   "cwd": "/",
+   "uid": 0,
+   "loginuid": null,
+   "expected": {
+    "Image": "/usr/local/bin/python3",
+    "CommandLine": "python3 exec(base64.b64decode('aW1wb3J0 kI2NF9TQ1JJUFQgPSAiYV",
+    "ParentImage": "/usr/local/libexec/swit/wlaunch",
+    "ParentCommandLine": "wlaunch",
+    "CurrentDirectory": "/",
+    "User": "root",
+    "LogonId": null
+   },
+   "conjunction": 0
+  }
+ ]
+}

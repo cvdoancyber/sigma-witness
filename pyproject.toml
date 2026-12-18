@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sigma-witness"
+version = "0.1.0"
+description = "End-to-end validation of Linux Sigma detections with inert witness executions across eBPF and audit sensor designs"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "cvdoancyber" }]
+requires-python = ">=3.11"
+dependencies = ["pySigma==2.4.0", "matplotlib>=3.8"]
+classifiers = ["Programming Language :: Python :: 3", "Operating System :: POSIX :: Linux",
+               "Topic :: Security"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff==0.16.9"]
+
+[project.scripts]
+swit = "sigmawitness.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/cvdoancyber/sigma-witness"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E741"]

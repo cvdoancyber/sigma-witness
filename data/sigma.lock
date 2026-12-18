@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/SigmaHQ/sigma.git",
+ "commit": "9860d0e7c7dff5cb1bc465b3fb4f0c9a781a1072",
+ "date": "2026-12-17",
+ "license": "Detection Rule License (DRL) 1.1"
+}
